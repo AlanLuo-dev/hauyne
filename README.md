@@ -35,7 +35,7 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 │   ├── hauyne-service-gateway/     # API 网关
 │   ├── hauyne-service-uaa/         # 认证与授权服务
 │   ├── hauyne-service-admin/       # 系统管理服务
-│   ├── hauyne-service-eventlog/    # 审计事件服务
+│   ├── hauyne-service-audit-log/   # 审计日志服务
 │   ├── hauyne-service-file/       # 文件服务
 │   ├── hauyne-monitor-server/      # 服务监控
 │   └── ...                         # Redis、消息、工作流等公共模块
@@ -43,7 +43,7 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 └── SQL/
     ├── hauyne_admin_dev.sql        # 管理服务数据库初始化脚本
     ├── hauyne_uaa_dev.sql          # 认证服务数据库初始化脚本
-    ├── hauyne_eventlog_dev.sql     # 审计服务数据库初始化脚本
+    ├── hauyne_eventlog_dev.sql     # 审计日志服务数据库初始化脚本
     └── flowable.sql                # Flowable 工作流相关脚本
 ```
 
@@ -125,7 +125,7 @@ npm install
 3. **Gateway**：`hauyne-service-gateway`
 4. **UAA**：`hauyne-service-uaa`
 5. **Admin**：`hauyne-service-admin`
-6. **EventLog**：`hauyne-service-eventlog`
+6. **AuditLogApplication**：`hauyne-service-audit-log`
 
 请等待每个服务启动完成后，再启动下一个服务。启动过程中如果出现连接异常，请先检查 MySQL、Redis、RabbitMQ 是否已启动，以及配置中心中的连接信息是否与本地环境一致。
 

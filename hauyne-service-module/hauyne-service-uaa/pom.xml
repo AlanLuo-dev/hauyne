@@ -32,7 +32,7 @@
         </dependency>
         <dependency>
             <groupId>com.luoyx.hauyne</groupId>
-            <artifactId>hauyne-api-eventlog</artifactId>
+            <artifactId>hauyne-api-audit-log</artifactId>
             <version>${project.parent.version}</version>
         </dependency>
         <dependency>

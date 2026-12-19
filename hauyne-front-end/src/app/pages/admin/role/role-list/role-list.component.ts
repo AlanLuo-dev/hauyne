@@ -13,7 +13,7 @@ import {NzPopconfirmDirective} from "ng-zorro-antd/popconfirm";
 import {AuditInfo} from "../../../../common/audit-info";
 import {AuthorityDirective} from "../../../../directives/authority.directive";
 import {finalize, Observable} from "rxjs";
-import {EventlogListComponent} from "../../../eventlog/eventlog-list/eventlog-list.component";
+import {AuditLogListComponent} from "../../../audit-log/audit-log-list/audit-log-list.component";
 import {RoleConfigAuthorityComponent} from "../role-config-authority/role-config-authority.component";
 import {EnumOption} from "../../../../common/enum-option";
 import {NzRadioComponent, NzRadioGroupComponent} from "ng-zorro-antd/radio";
@@ -50,7 +50,7 @@ class RoleQuery extends PageQuery2 {
     imports: [
         NzTableModule,
         NzInputDirective, NzButtonComponent, NzIconDirective, FormsModule, ReactiveFormsModule,
-        RoleEditFormComponent, NzTooltipDirective, NzPopconfirmDirective, AuthorityDirective, EventlogListComponent,
+        RoleEditFormComponent, NzTooltipDirective, NzPopconfirmDirective, AuthorityDirective, AuditLogListComponent,
         RoleConfigAuthorityComponent, NzRadioComponent, NzRadioGroupComponent
     ],
     templateUrl: './role-list.component.html',
@@ -316,7 +316,7 @@ export class RoleListComponent implements AfterViewInit, OnDestroy {
      * 显示审计日志 弹窗
      * @param id
      */
-    showAuditlog(id: number) {
+    showAuditLog(id: number) {
         this.auditDialogDisplay = true;
         this.roleId = id;
     }

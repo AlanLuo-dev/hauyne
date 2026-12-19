@@ -38,7 +38,7 @@ public class FeignCallTraceInterceptor implements RequestInterceptor {
     }
 
     private String extractServiceName(RequestTemplate template) {
-        return template.feignTarget().name(); // service-uaa, service-audit
+        return template.feignTarget().name(); // service-uaa, service-audit-log
     }
 
     private String extractMethodSignature(RequestTemplate template) {

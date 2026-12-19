@@ -1,0 +1,24 @@
+#################################################################
+#-------------------  service-audit-log 配置  -------------------#
+#################################################################
+
+spring:
+  application:
+    name: service-audit-log
+  #读取配置中心的配置文件
+  cloud:
+    config:
+      discovery:
+        service-id: service-config
+        enabled: true
+      fail-fast: true
+      profile: dev
+      name: common, eureka-client, redis, rabbitmq, ${spring.application.name}, oauth2-resource, actuator, zipkin
+
+  main:
+    allow-bean-definition-overriding: true
+
+
+hauyne:
+  user-snapshot:
+    table-name: hyn_audit_user_snapshot

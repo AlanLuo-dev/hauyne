@@ -35,11 +35,11 @@ spring:
               filters:
                 - StripPrefix=2
 
-            # 事件日志服务
-            - id: service-eventlog
-              uri: lb://service-eventlog
+            # 审计日志服务
+            - id: service-audit-log
+              uri: lb://service-audit-log
               predicates:
-                - Path=/api/eventlog/**
+                - Path=/api/audit-log/**
               filters:
                 - StripPrefix=2
 
