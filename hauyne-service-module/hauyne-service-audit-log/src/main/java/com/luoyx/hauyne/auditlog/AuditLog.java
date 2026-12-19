@@ -24,9 +24,9 @@ import java.net.UnknownHostException;
 @EnableDiscoveryClient
 @EnableFeignClients
 @EnableCaching
-public class AuditLogApplication {
+public class AuditLog {
     public static void main(String[] args) throws UnknownHostException {
-        ConfigurableApplicationContext application = SpringApplication.run(AuditLogApplication.class, args);
+        ConfigurableApplicationContext application = SpringApplication.run(AuditLog.class, args);
 
         Environment env = application.getEnvironment();
         log.info("\n\t----------------------------------------------------------\n\t" +

@@ -8,10 +8,11 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 *角色权限配置：支持以树形结构展示菜单和操作权限，并可进行父子联动勾选。*
 
-## Swagger接口文档（Gateway网关聚合）
+## Swagger 接口文档（网关聚合）
 
-![](docs/images/Swagger.png)
-* 使用IP 127.0.0.1 访问 （访问localhost目前还存在 Servers的显示问题）*
+打开 [Swagger UI](http://127.0.0.1:8700/swagger-ui/index.html)，在右上角选择 `admin`、`audit-log` 或 `uaa` 查看对应服务的接口。建议使用 `127.0.0.1` 访问，使用 `localhost` 时 Servers 地址可能显示异常。
+
+![Swagger UI 展开网关聚合的服务列表，包含 admin、audit-log 和 uaa](docs/images/Swagger.png)
 
 ## 主要技术
 
@@ -43,7 +44,7 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 └── SQL/
     ├── hauyne_admin_dev.sql        # 管理服务数据库初始化脚本
     ├── hauyne_uaa_dev.sql          # 认证服务数据库初始化脚本
-    ├── hauyne_eventlog_dev.sql     # 审计日志服务数据库初始化脚本
+    ├── hauyne_audit_log_dev.sql    # 审计日志服务数据库初始化脚本
     └── flowable.sql                # Flowable 工作流相关脚本
 ```
 
@@ -81,7 +82,7 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 - `hauyne_admin_dev`
 - `hauyne_uaa_dev`
-- `hauyne_eventlog_dev`
+- `hauyne_audit_log_dev`
 
 然后在项目根目录的 `SQL` 文件夹中，分别执行对应的初始化脚本：
 
@@ -89,18 +90,18 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 |---|---|
 | `hauyne_admin_dev` | `SQL/hauyne_admin_dev.sql` |
 | `hauyne_uaa_dev` | `SQL/hauyne_uaa_dev.sql` |
-| `hauyne_eventlog_dev` | `SQL/hauyne_eventlog_dev.sql` |
+| `hauyne_audit_log_dev` | `SQL/hauyne_audit_log_dev.sql` |
 
 也可以使用 MySQL 命令行导入（根据本机 MySQL 安装情况执行）：
 
 ```bash
 mysql -u root -p123456 -e "CREATE DATABASE IF NOT EXISTS hauyne_admin_dev DEFAULT CHARACTER SET utf8mb4;"
 mysql -u root -p123456 -e "CREATE DATABASE IF NOT EXISTS hauyne_uaa_dev DEFAULT CHARACTER SET utf8mb4;"
-mysql -u root -p123456 -e "CREATE DATABASE IF NOT EXISTS hauyne_eventlog_dev DEFAULT CHARACTER SET utf8mb4;"
+mysql -u root -p123456 -e "CREATE DATABASE IF NOT EXISTS hauyne_audit_log_dev DEFAULT CHARACTER SET utf8mb4;"
 
 mysql -u root -p123456 hauyne_admin_dev < SQL/hauyne_admin_dev.sql
 mysql -u root -p123456 hauyne_uaa_dev < SQL/hauyne_uaa_dev.sql
-mysql -u root -p123456 hauyne_eventlog_dev < SQL/hauyne_eventlog_dev.sql
+mysql -u root -p123456 hauyne_audit_log_dev < SQL/hauyne_audit_log_dev.sql
 ```
 
 如果使用数据库客户端，请确保每份 SQL 文件都导入到名称对应的数据库中。
@@ -125,7 +126,7 @@ npm install
 3. **Gateway**：`hauyne-service-gateway`
 4. **UAA**：`hauyne-service-uaa`
 5. **Admin**：`hauyne-service-admin`
-6. **AuditLogApplication**：`hauyne-service-audit-log`
+6. **AuditLog**：`hauyne-service-audit-log`
 
 请等待每个服务启动完成后，再启动下一个服务。启动过程中如果出现连接异常，请先检查 MySQL、Redis、RabbitMQ 是否已启动，以及配置中心中的连接信息是否与本地环境一致。
 
