@@ -103,7 +103,12 @@ export class RoleConfigAuthorityComponent implements OnChanges {
             next: ({role, nodes, checkedKeys}) => {
 
                 // 数据全部准备完成
-                this.role = role;
+                this.role = {
+                    ...role,
+                    authorityCheckLinkage: role.authorityCheckLinkage?.value != null
+                        ? role.authorityCheckLinkage
+                        : {value: true, label: '是'}
+                };
                 this.nodes = nodes;
                 this.defaultCheckedKeys = checkedKeys;
 

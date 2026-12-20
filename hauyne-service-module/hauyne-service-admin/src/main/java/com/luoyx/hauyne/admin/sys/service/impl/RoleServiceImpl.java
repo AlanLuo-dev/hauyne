@@ -111,6 +111,7 @@ public class RoleServiceImpl extends BaseServiceImpl<RoleMapper, Role> implement
     @Transactional
     public Role create(RoleCreateDTO roleCreateDTO) {
         Role role = roleConverter.toRole(roleCreateDTO);
+        role.setAuthorityCheckLinkage(YesNoEnum.YES);
         checkRoleFormData(role);
         baseMapper.insert(role);
         auditProducer.sendToAudit(roleConverter.toRoleAuditDTO(role));

@@ -62,6 +62,24 @@
     padding: 12px;                /* 内边距，避免树节点贴边 */
     background-color: #fafafa;    /* 极浅灰底色，增强层次感（可选，若不需要可设为 #fff） */
 
+    ::ng-deep .ant-tree-indent {
+        display: inline-flex;
+
+        .ant-tree-indent-unit:not(:first-child) {
+            position: relative;
+
+            &::before {
+                content: '';
+                position: absolute;
+                inset-block: 0 -4px;
+                inset-inline-start: 50%;
+                width: 1px;
+                background: repeating-linear-gradient(to bottom, #cbd5e1 0 3px, transparent 3px 6px);
+                pointer-events: none;
+            }
+        }
+    }
+
     /* 优化内嵌容器的滚动条样式，使其更精致 */
     &::-webkit-scrollbar {
         width: 6px;
