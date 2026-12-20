@@ -144,6 +144,18 @@ button {
     }
 }
 
+.authority-tree-rows > tr:not(:hover) > td:not(.ant-table-cell-row-hover) {
+    background-color: var(--authority-row-background, #fff);
+}
+
+.authority-tree-rows > tr[data-authority-level='1'] {
+    --authority-row-background: #f1f5f9;
+}
+
+.authority-tree-rows > tr[data-authority-level='2'] {
+    --authority-row-background: #f8fafc;
+}
+
 .authority-name-cell {
     position: relative;
 

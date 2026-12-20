@@ -75,11 +75,11 @@
             <th id="operation" nzWidth="110px" nzRight>操作</th>
         </tr>
         </thead>
-        <tbody>
+        <tbody class="authority-tree-rows">
             @for (data of expandTable.data; track data.id) {
                 @for (item of mapOfExpandedData.get(data.id); track item.id) {
                     @if ((item.parent && item.parent.expand) || !item.parent) {
-                        <tr>
+                        <tr [attr.data-authority-level]="item.level">
                             <td class="authority-name-cell"
                                 [style.--authority-indent]="(item.level * 20) + 'px'"
                                 [nzIndentSize]="item.level * 20"
