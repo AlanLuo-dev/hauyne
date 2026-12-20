@@ -151,7 +151,7 @@ export class AuthorityListComponent implements OnInit, AfterViewInit, OnDestroy 
     @ViewChild('tableContainer')
     tableContainer!: ElementRef<HTMLElement>;
 
-    tableScrollY = '500px';
+    tableScroll = {x: '1560px', y: '500px'};
 
     private resizeObserver?: ResizeObserver;
     private resizeTimer?: number;
@@ -227,7 +227,11 @@ export class AuthorityListComponent implements OnInit, AfterViewInit, OnDestroy 
             100
         );
 
-        this.tableScrollY = `${scrollHeight}px`;
+        const scrollY = `${scrollHeight}px`;
+        if (this.tableScroll.y === scrollY) {
+            return;
+        }
+        this.tableScroll = {...this.tableScroll, y: scrollY};
 
         // 确保 Angular 模板立即更新
         this.cdr.detectChanges();
@@ -256,6 +260,7 @@ export class AuthorityListComponent implements OnInit, AfterViewInit, OnDestroy 
                 this._loading = false;
                 this.treeNodeListOfAuthority = res;
 
+                this.mapOfExpandedData.clear();
                 this.treeNodeListOfAuthority.forEach(item => {
                     this.mapOfExpandedData.set(item.id, this.convertTreeToList(item));
                 });
@@ -396,35 +401,17 @@ export class AuthorityListComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
 
-    /**
-     * 2. 新增切换全部展开/折叠的方法
-     */
     toggleExpandAll(): void {
         this.isAllExpanded = !this.isAllExpanded;
+        this.expandedNodes.clear();
 
-        if (this.isAllExpanded) {
-            // 递归收集所有节点 ID 到 expandedNodes 集合中
-            this.expandAllNodes(this.treeNodeListOfAuthority);
-        } else {
-            // 清空展开状态集合
-            this.expandedNodes.clear();
-        }
-
-        // 重新构建展开树视图数据
-        this.treeNodeListOfAuthority.forEach(item => {
-            this.mapOfExpandedData.set(item.id, this.convertTreeToList(item));
-        });
-    }
-
-    /**
-     * 递归将所有非叶子/有子节点的节点 ID 放入 expandedNodes 集合
-     */
-    private expandAllNodes(nodes: Authority[]): void {
-        nodes?.forEach(node => {
-            this.expandedNodes.add(node.id);
-            if (node.children && node.children.length > 0) {
-                this.expandAllNodes(node.children);
+        for (const rows of this.mapOfExpandedData.values()) {
+            for (const node of rows) {
+                node.expand = this.isAllExpanded && !!node.children?.length;
+                if (node.expand) {
+                    this.expandedNodes.add(node.id);
+                }
             }
-        });
+        }
     }
 }

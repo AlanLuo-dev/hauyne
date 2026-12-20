@@ -52,7 +52,7 @@
 <div #tableContainer class="table-container">
     <nz-table #expandTable [nzData]="treeNodeListOfAuthority" nzOuterBordered nzTableLayout="fixed"
               (nzQueryParams)="onQueryParamsChange($event)"
-              [nzScroll]="{ x: '1560px', y: tableScrollY }"
+              [nzScroll]="tableScroll"
               nzShowSizeChanger
               [nzFrontPagination]="false"
               [nzLoading]="_loading"
