@@ -82,10 +82,22 @@
                         <tr>
                             <td
                                 [nzIndentSize]="item.level! * 20"
-                                [nzShowExpand]="!!item.children"
-                                [(nzExpand)]="item.expand"
-                                (nzExpandChange)="collapse(mapOfExpandedData.get(data.id) || [], item, $event)"
+                                [nzShowExpand]="!!item.children?.length"
+                                [nzExpandIcon]="expandArrow"
                             >
+                                <ng-template #expandArrow>
+                                    @if (item.children?.length) {
+                                        <button type="button" class="authority-expand-button"
+                                                [class.authority-expand-open]="item.expand"
+                                                [attr.aria-expanded]="!!item.expand"
+                                                [attr.aria-label]="(item.expand ? '收起 ' : '展开 ') + item.authorityName"
+                                                (click)="toggleExpand(item, data.id)">
+                                            <nz-icon class="authority-expand-icon" nzType="caret-down" aria-hidden="true" />
+                                        </button>
+                                    } @else {
+                                        <span class="authority-expand-spacer" aria-hidden="true"></span>
+                                    }
+                                </ng-template>
                                 <span nz-icon [nzType]="item.icon" nzTheme="outline" style="margin-right: 5px;"></span>
                                 {{ item.authorityName }}
                             </td>

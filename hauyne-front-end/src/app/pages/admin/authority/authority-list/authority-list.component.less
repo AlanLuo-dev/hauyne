@@ -143,3 +143,37 @@ button {
         border-bottom: none;
     }
 }
+
+.authority-expand-button,
+.authority-expand-spacer {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    margin-inline-end: 8px;
+    vertical-align: middle;
+}
+
+.authority-expand-button {
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    .authority-expand-icon {
+        font-size: 10px;
+        transform: rotate(-90deg);
+        transition: transform 150ms ease;
+    }
+
+    &.authority-expand-open .authority-expand-icon {
+        transform: rotate(0deg);
+    }
+
+    &:hover {
+        background: #e6f7ff;
+        color: #1890ff;
+    }
+}
