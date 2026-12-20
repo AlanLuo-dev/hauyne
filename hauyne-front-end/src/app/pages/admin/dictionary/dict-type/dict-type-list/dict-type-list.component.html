@@ -92,7 +92,7 @@
             <th nzWidth="130px" nzRight>操作</th>
         </tr>
         </thead>
-        <tbody>
+        <tbody class="striped-table-rows">
             @for (data of listOfDictType; track data.id) {
                 <tr>
                     <td [nzChecked]="setOfCheckedId.has(data.id)"

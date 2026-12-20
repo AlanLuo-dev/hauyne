@@ -107,7 +107,7 @@
                 </tr>
                 </thead>
 
-                <tbody cdkDropList (cdkDropListDropped)="drop($event)">
+                <tbody class="striped-table-rows" cdkDropList (cdkDropListDropped)="drop($event)">
                     @for (data of listOfDictItemForDictTypeId; track data.id) {
                         <tr
                             cdkDragLockAxis="y" cdkDrag cdkDragBoundary="tbody"

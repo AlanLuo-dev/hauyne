@@ -137,7 +137,7 @@
             <th id="loginTime" nzWidth="160px" nzColumnKey="loginTime" [nzSortFn]="true">登录时间</th>
         </tr>
         </thead>
-        <tbody>
+        <tbody class="striped-table-rows">
             @for (data of listOfLoginHistory; track data.id) {
                 <tr>
                     <td>{{ data.id }}</td>

@@ -96,7 +96,7 @@
             <th id="operation" nzWidth="150px" nzRight>操作</th>
         </tr>
         </thead>
-        <tbody>
+        <tbody class="striped-table-rows">
             @for (data of listOfRole; track data.id) {
                 <tr>
                     <td [nzChecked]="setOfCheckedId.has(data.id)"
