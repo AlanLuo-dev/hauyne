@@ -80,8 +80,9 @@
                 @for (item of mapOfExpandedData.get(data.id); track item.id) {
                     @if ((item.parent && item.parent.expand) || !item.parent) {
                         <tr>
-                            <td
-                                [nzIndentSize]="item.level! * 20"
+                            <td class="authority-name-cell"
+                                [style.--authority-indent]="(item.level * 20) + 'px'"
+                                [nzIndentSize]="item.level * 20"
                                 [nzShowExpand]="!!item.children?.length"
                                 [nzExpandIcon]="expandArrow"
                             >

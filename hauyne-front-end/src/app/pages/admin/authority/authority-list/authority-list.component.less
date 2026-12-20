@@ -144,6 +144,21 @@ button {
     }
 }
 
+.authority-name-cell {
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        // 跳过最外层的竖线，后续仍按 20px 对齐缩进。
+        inset: 0 auto -1px 36px;
+        width: max(0px, calc(var(--authority-indent, 0px) - 20px));
+        background: repeating-linear-gradient(to right, #cbd5e1 0 1px, transparent 1px 20px);
+        mask-image: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 6px);
+        pointer-events: none;
+    }
+}
+
 .authority-expand-button,
 .authority-expand-spacer {
     display: inline-grid;
