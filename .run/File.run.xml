@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration name="File (Dev)" type="Application" factoryName="Application">
+    <module name="hauyne-service-file" />
+    <option name="MAIN_CLASS_NAME" value="com.luoyx.hauyne.file.App" />
+    <option name="VM_PARAMETERS" value="&quot;@$PROJECT_DIR$/dev.vmoptions&quot;" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

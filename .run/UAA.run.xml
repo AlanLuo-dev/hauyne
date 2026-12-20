@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration name="UAA (Dev)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="hauyne-service-uaa" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.luoyx.hauyne.uaa.UAA" />
+    <option name="VM_PARAMETERS" value="&quot;@$PROJECT_DIR$/dev.vmoptions&quot;" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

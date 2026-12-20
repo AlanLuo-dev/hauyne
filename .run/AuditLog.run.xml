@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration name="AuditLog (Dev)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="hauyne-service-audit-log" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.luoyx.hauyne.auditlog.AuditLog" />
+    <option name="VM_PARAMETERS" value="&quot;@$PROJECT_DIR$/dev.vmoptions&quot;" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -119,7 +119,9 @@ npm install
 
 ### 5. 启动后端微服务
 
-在 IDE 中分别运行对应模块的 Spring Boot 启动类，建议按以下顺序启动：
+在 IntelliJ IDEA 中将项目作为 Maven 工程导入，使用 JDK 17。在运行配置列表中选择带有 `(Dev)` 的[共享配置](.run/)启动或调试服务，例如 `Admin (Dev)`。这些配置统一读取项目根目录的 [dev.vmoptions](dev.vmoptions)，修改后重启对应服务即可生效。
+
+建议按以下顺序启动：
 
 1. **Eureka**：`hauyne-service-register`
 2. **Config**：`hauyne-service-config`
@@ -127,6 +129,8 @@ npm install
 4. **UAA**：`hauyne-service-uaa`
 5. **Admin**：`hauyne-service-admin`
 6. **AuditLog**：`hauyne-service-audit-log`
+
+按需启动 `Message (Dev)`、`Monitor (Dev)` 和 `ToolBox (Dev)`。`File (Dev)` 当前运行文件模块的 Java 示例入口，仅输出 `Hello World!`。
 
 请等待每个服务启动完成后，再启动下一个服务。启动过程中如果出现连接异常，请先检查 MySQL、Redis、RabbitMQ 是否已启动，以及配置中心中的连接信息是否与本地环境一致。
 
