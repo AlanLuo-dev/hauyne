@@ -79,7 +79,7 @@
 //
 //        dsc.setDriverName("com.mysql.jdbc.Driver");
 //        dsc.setUsername("avnadmin");
-//        dsc.setUrl("jdbc:mysql://hauyne-dev-luoyingxiong123-9aa4.c.aivencloud.com:16704/hauyne_tracelog_dev?useSSL=true&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&allowMultiQueries=true");
+//        dsc.setUrl("jdbc:mysql://hauyne-dev-luoyingxiong123-9aa4.c.aivencloud.com:16704/hauyne_tracelog_dev?useSSL=true&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true");
 //
 //        mpg.setDataSource(dsc);
 //

@@ -71,12 +71,12 @@ public interface DictItemMapper extends GenericMapper<DictItem> {
     int countByDictTypeId(@Param("dictTypeId") Long dictTypeId);
 
     /**
-     * 统计一批字典类型的字典数量
+     * 在删除事务中检查是否已有字典值
      *
      * @param dictTypeIds 字典类型id列表
-     * @return 字典数量列表，对应dictTypeIds列表
+     * @return 已被引用的一个字典类型名称，无引用时为 null
      */
-    List<String> countByDictTypeIds(@Param("dictTypeIds") List<Long> dictTypeIds);
+    String findReferencedTypeName(@Param("dictTypeIds") List<Long> dictTypeIds);
 
     /**
      * 按字典类型编码 查询字典选项

@@ -43,9 +43,10 @@
         </where>
         ORDER BY
         <choose>
-            <when test="sortField != null and sortField != ''">
-                ${sortField}
-            </when>
+            <when test="sortField == 'roleCode'">t.role_code</when>
+            <when test="sortField == 'roleName'">t.role_name</when>
+            <when test="sortField == 'createdTime'">t.created_time</when>
+            <when test="sortField == 'lastUpdatedTime'">t.last_updated_time</when>
             <otherwise>
                 t.id
             </otherwise>

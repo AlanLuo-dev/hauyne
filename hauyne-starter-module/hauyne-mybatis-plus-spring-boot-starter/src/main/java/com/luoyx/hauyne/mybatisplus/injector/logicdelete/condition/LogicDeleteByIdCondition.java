@@ -15,6 +15,9 @@ public class LogicDeleteByIdCondition extends LogicDeleteAuditValue {
     private final Serializable id;
 
     public LogicDeleteByIdCondition(Serializable id) {
+        if (id == null) {
+            throw new IllegalArgumentException("主键不能为空");
+        }
         this.id = id;
     }
 }

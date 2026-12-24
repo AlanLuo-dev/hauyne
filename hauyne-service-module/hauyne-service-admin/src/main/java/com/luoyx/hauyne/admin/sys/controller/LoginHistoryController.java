@@ -46,8 +46,7 @@ public class LoginHistoryController implements LoginHistoryAPI {
     @ResponseStatus(value = HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "/{id}")
     public void deleteById(@PathVariable("id") Long id) {
-        int i = loginHistoryService.logicDeleteById(id);
-        System.out.println(i);
+        loginHistoryService.logicDeleteById(id);
     }
 }
 

@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,6 +58,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
      * @return 新增后的字典值对象
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public DictItem save(DictItemCreateDTO dictItemCreateDTO) {
         checkDictItemAddForm(dictItemCreateDTO);
 
@@ -125,6 +127,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     @Override
     public void checkDictItemAddForm(DictItemCreateDTO addFormVO) {
         Long dictTypeId = addFormVO.getDictTypeId();
+        requireDictType(dictTypeId);
         String dictItemCode = addFormVO.getDictItemCode();
         DictItemCodeUniqueCheckQuery dictItemCodeUniqueCheckQuery = new DictItemCodeUniqueCheckQuery(null, dictTypeId, dictItemCode);
         if (!checkDictItemCodeUnique(dictItemCodeUniqueCheckQuery)) {
@@ -146,9 +149,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     @Override
     public void checkDictItemEditForm(DictItemEditDTO editFormVO) {
         final Long dictTypeId = editFormVO.getDictTypeId();
-        if (null == dictTypeMapper.selectById(dictTypeId)) {
-            throw new ValidateException("字典类型不存在");
-        }
+        requireDictType(dictTypeId);
 
         Long id = editFormVO.getId();
         String dictItemCode = editFormVO.getDictItemCode();
@@ -162,6 +163,13 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
         DictItemNameUniqueCheckQuery dictItemNameUniqueCheckQuery = new DictItemNameUniqueCheckQuery(id, dictTypeId, dictItemName);
         if (!checkDictItemNameUnique(dictItemNameUniqueCheckQuery)) {
             throw new ValidateException("字典选项名称\"" + dictItemName + "\"已被占用，请填写其他值");
+        }
+    }
+
+    private void requireDictType(Long dictTypeId) {
+        // 与删除时的 FOR UPDATE 互斥，在字典值完成写入前保留父记录。
+        if (dictTypeMapper.selectIdForShare(dictTypeId) == null) {
+            throw new ValidateException("字典类型不存在");
         }
     }
 
@@ -228,6 +236,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
      * @return
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public DictItem update(DictItemEditDTO editFormVO) {
 
         // 参数校验

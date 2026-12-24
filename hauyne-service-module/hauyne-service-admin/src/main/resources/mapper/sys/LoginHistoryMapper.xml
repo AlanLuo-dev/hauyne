@@ -78,9 +78,10 @@
         </where>
         ORDER BY
         <choose>
-            <when test="sortField != null and sortField != ''">
-                ${sortField}
-            </when>
+            <when test="sortField == 'loginTime'">sl.login_time</when>
+            <when test="sortField == 'username'">u.username</when>
+            <when test="sortField == 'type'">sl.type</when>
+            <when test="sortField == 'result'">sl.result</when>
             <otherwise>
                 sl.id
             </otherwise>

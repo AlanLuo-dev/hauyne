@@ -22,25 +22,33 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ----------------------------
 DROP TABLE IF EXISTS `_deleted_hyn_sys_dict_item`;
 CREATE TABLE `_deleted_hyn_sys_dict_item`  (
-  `id` bigint NOT NULL COMMENT '主键，自增',
-  `dict_type_id` bigint NOT NULL COMMENT '字典类型id',
+  `id` bigint NOT NULL COMMENT '主键',
+  `dict_type_id` bigint NOT NULL COMMENT '字典类型 id（关联hyn_sys_dict_type表的 id 字段）',
   `dict_item_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '字典选项编码',
   `dict_item_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '字典选项名称',
+  `is_enabled` tinyint NOT NULL COMMENT '启用状态（1=启用；0=禁用）',
+  `is_builtin` tinyint NOT NULL DEFAULT 0 COMMENT '是否系统内置（0=否，1=是）',
+  `icon` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '图标',
   `sort` smallint NOT NULL COMMENT '排序',
-  `is_enabled` tinyint NOT NULL COMMENT '启用状态（1=启用；0=禁用 无符号）',
   `remark` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '备注',
-  `created_by` bigint NOT NULL COMMENT '创建人id（无符号）',
+  `created_by` bigint NOT NULL COMMENT '创建人 id（关联 hyn_sys_user_snapshot 表的 id 字段）',
   `created_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `last_updated_by` bigint NOT NULL COMMENT '修改人id（无符号）',
+  `last_updated_by` bigint NOT NULL COMMENT '修改人 id（关联 hyn_sys_user_snapshot 表的 id 字段）',
   `last_updated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
+  `deleted_by` bigint NULL DEFAULT NULL COMMENT '删除者的用户id',
+  `deleted_time` datetime NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of _deleted_hyn_sys_dict_item
 -- ----------------------------
-INSERT INTO `_deleted_hyn_sys_dict_item` VALUES (14, 20, '3242', '3224', 1, 0, '1', 1, '2023-06-03 22:17:15', 1, '2023-11-11 15:01:10');
-INSERT INTO `_deleted_hyn_sys_dict_item` VALUES (15, 18, 'ip', 'sdaf', 2, 1, '', 1, '2023-12-30 11:56:53', 1, '2023-12-30 11:56:53');
+INSERT INTO `_deleted_hyn_sys_dict_item` (
+  `id`, `dict_type_id`, `dict_item_code`, `dict_item_name`, `sort`, `is_enabled`,
+  `remark`, `created_by`, `created_time`, `last_updated_by`, `last_updated_time`
+) VALUES
+(14, 20, '3242', '3224', 1, 0, '1', 1, '2023-06-03 22:17:15', 1, '2023-11-11 15:01:10'),
+(15, 18, 'ip', 'sdaf', 2, 1, '', 1, '2023-12-30 11:56:53', 1, '2023-12-30 11:56:53');
 
 -- ----------------------------
 -- Table structure for _deleted_hyn_sys_dict_type
@@ -50,11 +58,13 @@ CREATE TABLE `_deleted_hyn_sys_dict_type`  (
   `id` bigint NOT NULL COMMENT '主键',
   `dict_type_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '字典类型编码',
   `dict_type_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '字典类型名称',
-  `is_enabled` tinyint NOT NULL DEFAULT 1 COMMENT '是否启用（1=启用；0=禁用; 无符号）',
+  `is_enabled` tinyint NOT NULL DEFAULT 1 COMMENT '是否启用（1=启用；0=禁用）',
+  `is_builtin` tinyint NOT NULL DEFAULT 0 COMMENT '是否系统内置（0=否，1=是）',
+  `icon_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '图标类型（iconfont=iconfont图标，material-symbols=Material Symbols图标，ng-zorro=NG-ZORRO UI库自带图标）',
   `description` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '描述',
-  `created_by` bigint NOT NULL COMMENT '创建人id（无符号）',
+  `created_by` bigint NOT NULL COMMENT '创建人 id（关联 hyn_sys_user_snapshot 表的 id 字段）',
   `created_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `last_updated_by` bigint NOT NULL COMMENT '修改人id（无符号）',
+  `last_updated_by` bigint NOT NULL COMMENT '修改人 id（关联 hyn_sys_user_snapshot 表的 id 字段）',
   `last_updated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
   `deleted_by` bigint NULL DEFAULT NULL COMMENT '删除者的用户id',
   `deleted_time` datetime NULL DEFAULT NULL COMMENT '删除时间',
@@ -64,32 +74,37 @@ CREATE TABLE `_deleted_hyn_sys_dict_type`  (
 -- ----------------------------
 -- Records of _deleted_hyn_sys_dict_type
 -- ----------------------------
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (31, 'test', '才水电费', 1, '王力宏', 1, '2024-09-23 15:31:17', 1, '2024-11-23 11:58:44', 1, '2025-06-17 11:54:45');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (32, 'frefe', '萨芬', 1, '撒地方', 1, '2024-09-23 17:54:11', 1, '2024-09-23 17:54:11', 1, '2024-12-22 17:25:20');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (33, '现在v这些', '发的', 1, '打法水电', 1, '2024-09-23 17:56:49', 1, '2024-09-23 17:56:49', 1, '2024-12-11 20:49:00');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (34, 'xzc', '小组唱', 1, '都是', 1, '2024-09-23 17:57:37', 1, '2025-05-20 22:04:27', 1, '2025-06-17 11:52:58');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (35, '1', '1', 1, '', 1, '2025-05-20 22:04:39', 1, '2025-05-20 22:04:39', 1, '2025-06-17 11:49:21');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (36, '2', '2', 1, '', 1, '2025-05-20 22:09:53', 1, '2025-05-20 22:09:53', 1, '2025-05-20 22:10:18');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (37, '3', '3', 1, '', 1, '2025-05-20 22:13:22', 1, '2025-05-20 22:13:22', 1, '2025-05-20 22:14:25');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (38, '1', '1', 1, '1', 1, '2025-06-17 12:34:25', 1, '2025-06-17 12:34:25', 1, '2025-07-05 00:22:39');
-INSERT INTO `_deleted_hyn_sys_dict_type` VALUES (39, '143', '143', 1, '3', 1, '2025-06-17 12:39:52', 1, '2025-06-17 12:53:16', 1, '2025-07-05 00:22:20');
+INSERT INTO `_deleted_hyn_sys_dict_type` (
+  `id`, `dict_type_code`, `dict_type_name`, `is_enabled`, `description`, `created_by`,
+  `created_time`, `last_updated_by`, `last_updated_time`, `deleted_by`, `deleted_time`
+) VALUES
+(31, 'test', '才水电费', 1, '王力宏', 1, '2024-09-23 15:31:17', 1, '2024-11-23 11:58:44', 1, '2025-06-17 11:54:45'),
+(32, 'frefe', '萨芬', 1, '撒地方', 1, '2024-09-23 17:54:11', 1, '2024-09-23 17:54:11', 1, '2024-12-22 17:25:20'),
+(33, '现在v这些', '发的', 1, '打法水电', 1, '2024-09-23 17:56:49', 1, '2024-09-23 17:56:49', 1, '2024-12-11 20:49:00'),
+(34, 'xzc', '小组唱', 1, '都是', 1, '2024-09-23 17:57:37', 1, '2025-05-20 22:04:27', 1, '2025-06-17 11:52:58'),
+(35, '1', '1', 1, '', 1, '2025-05-20 22:04:39', 1, '2025-05-20 22:04:39', 1, '2025-06-17 11:49:21'),
+(36, '2', '2', 1, '', 1, '2025-05-20 22:09:53', 1, '2025-05-20 22:09:53', 1, '2025-05-20 22:10:18'),
+(37, '3', '3', 1, '', 1, '2025-05-20 22:13:22', 1, '2025-05-20 22:13:22', 1, '2025-05-20 22:14:25'),
+(38, '1', '1', 1, '1', 1, '2025-06-17 12:34:25', 1, '2025-06-17 12:34:25', 1, '2025-07-05 00:22:39'),
+(39, '143', '143', 1, '3', 1, '2025-06-17 12:39:52', 1, '2025-06-17 12:53:16', 1, '2025-07-05 00:22:20');
 
 -- ----------------------------
 -- Table structure for _deleted_hyn_sys_login_history
 -- ----------------------------
 DROP TABLE IF EXISTS `_deleted_hyn_sys_login_history`;
 CREATE TABLE `_deleted_hyn_sys_login_history`  (
-  `id` bigint NOT NULL COMMENT '主键，无符号自增',
+  `id` bigint NOT NULL COMMENT '主键',
   `type` tinyint NOT NULL COMMENT '类型（1=登录；0=注销）',
   `result` tinyint NOT NULL COMMENT '登录/注销结果（1=登录成功，2=登录失败，3=注销成功，4=注销失败）',
-  `fail_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '失败原因',
+  `fail_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '失败原因',
   `user_id` bigint NOT NULL DEFAULT 0 COMMENT '用户id（0=用户输入的账号不存在）',
   `ip_address` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户端ip',
   `location` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '登录地点',
   `browser` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户端浏览器',
   `browser_version` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户端浏览器版本',
   `os_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '客户端操作系统名称',
-  `created_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `user_agent` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '原始User-Agent字符串',
+  `login_time` datetime NOT NULL COMMENT '登录时间',
   `deleted_by` bigint NULL DEFAULT NULL COMMENT '删除者的用户id',
   `deleted_time` datetime NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE
@@ -98,33 +113,37 @@ CREATE TABLE `_deleted_hyn_sys_login_history`  (
 -- ----------------------------
 -- Records of _deleted_hyn_sys_login_history
 -- ----------------------------
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (9, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-03 20:44:03', 1, '2024-04-06 17:18:54');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (12, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:04:38', 1, '2024-04-06 17:17:31');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (13, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:05:31', 1, '2024-04-06 18:15:04');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (14, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:05:33', 1, '2024-04-06 20:37:26');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (15, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:09:08', 1, '2024-04-07 11:16:18');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (16, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:09:10', 1, '2024-04-07 12:00:13');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (17, 1, 2, '验证码已过期', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:33:27', 1, '2024-04-07 12:13:45');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (18, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:33:30', 1, '2024-04-07 14:32:11');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (19, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:42:02', 1, '2024-04-07 14:32:11');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (20, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:42:13', 1, '2024-04-07 14:39:14');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (21, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:11', 1, '2024-04-07 14:39:14');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (22, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:14', 1, '2024-04-07 14:48:42');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (23, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:28', 1, '2024-04-07 14:48:42');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (24, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:31', 1, '2024-04-07 14:58:57');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (25, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-17 10:55:39', 1, '2024-04-07 14:58:57');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (26, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-19 11:34:08', 1, '2024-04-07 15:00:49');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (27, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-19 11:44:20', 1, '2024-04-21 14:33:03');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (28, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-19 11:44:23', 1, '2024-04-21 14:36:01');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (29, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-22 22:32:07', 0, '2024-04-21 14:53:49');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (30, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-04 13:20:31', 1, '2024-04-21 14:51:18');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (31, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-05 23:26:03', 1, '2024-04-21 15:47:17');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (32, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 21:24:06', 1, '2024-04-23 12:23:42');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (33, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 23:02:12', NULL, NULL);
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (34, 1, 2, '验证码已过期', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 23:11:13', 1, '2024-05-12 14:44:19');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (35, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 23:11:18', 1, '2024-05-12 14:51:40');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (36, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-07 00:12:48', 1, '2024-04-23 15:57:07');
-INSERT INTO `_deleted_hyn_sys_login_history` VALUES (323, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '123.0.0.0', 'Windows 10', '2024-04-06 14:48:42', NULL, NULL);
+INSERT INTO `_deleted_hyn_sys_login_history` (
+  `id`, `type`, `result`, `fail_reason`, `user_id`, `ip_address`,
+  `location`, `browser`, `browser_version`, `os_name`, `login_time`, `deleted_by`, `deleted_time`
+) VALUES
+(9, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-03 20:44:03', 1, '2024-04-06 17:18:54'),
+(12, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:04:38', 1, '2024-04-06 17:17:31'),
+(13, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:05:31', 1, '2024-04-06 18:15:04'),
+(14, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:05:33', 1, '2024-04-06 20:37:26'),
+(15, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:09:08', 1, '2024-04-07 11:16:18'),
+(16, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '109.0.0.0', 'Windows 10', '2023-02-13 20:09:10', 1, '2024-04-07 12:00:13'),
+(17, 1, 2, '验证码已过期', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:33:27', 1, '2024-04-07 12:13:45'),
+(18, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:33:30', 1, '2024-04-07 14:32:11'),
+(19, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:42:02', 1, '2024-04-07 14:32:11'),
+(20, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:42:13', 1, '2024-04-07 14:39:14'),
+(21, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:11', 1, '2024-04-07 14:39:14'),
+(22, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:14', 1, '2024-04-07 14:48:42'),
+(23, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:28', 1, '2024-04-07 14:48:42'),
+(24, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-15 21:49:31', 1, '2024-04-07 14:58:57'),
+(25, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-17 10:55:39', 1, '2024-04-07 14:58:57'),
+(26, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-19 11:34:08', 1, '2024-04-07 15:00:49'),
+(27, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-19 11:44:20', 1, '2024-04-21 14:33:03'),
+(28, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-19 11:44:23', 1, '2024-04-21 14:36:01'),
+(29, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-02-22 22:32:07', 0, '2024-04-21 14:53:49'),
+(30, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-04 13:20:31', 1, '2024-04-21 14:51:18'),
+(31, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-05 23:26:03', 1, '2024-04-21 15:47:17'),
+(32, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 21:24:06', 1, '2024-04-23 12:23:42'),
+(33, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 23:02:12', NULL, NULL),
+(34, 1, 2, '验证码已过期', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 23:11:13', 1, '2024-05-12 14:44:19'),
+(35, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-06 23:11:18', 1, '2024-05-12 14:51:40'),
+(36, 0, 3, '注销成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '110.0.0.0', 'Windows 10', '2023-03-07 00:12:48', 1, '2024-04-23 15:57:07'),
+(323, 1, 1, '登录成功', 1, '127.0.0.1', '0|0|0|内网IP|内网IP', 'Chrome', '123.0.0.0', 'Windows 10', '2024-04-06 14:48:42', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for hyn_codegen_code

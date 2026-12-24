@@ -132,9 +132,11 @@
             ) AS t ON t.userId = u.id
         ORDER BY
         <choose>
-            <when test="sortField != null and sortField != ''">
-                ${sortField}
-            </when>
+            <when test="sortField == 'username'">u.username</when>
+            <when test="sortField == 'nickname'">p.nickname</when>
+            <when test="sortField == 'realName'">p.real_name</when>
+            <when test="sortField == 'createdTime'">u.created_time</when>
+            <when test="sortField == 'lastUpdatedTime'">u.last_updated_time</when>
             <otherwise>
                 u.id
             </otherwise>

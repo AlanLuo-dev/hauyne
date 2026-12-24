@@ -85,12 +85,12 @@
         </where>
         ORDER BY
         <choose>
-            <when test="sortField != null and sortField != ''">
-                ${sortField}
-            </when>
-            <otherwise>
-                sort
-            </otherwise>
+            <when test="sortField == 'id'">t.id</when>
+            <when test="sortField == 'authorityCode'">t.authority_code</when>
+            <when test="sortField == 'authorityName'">t.authority_name</when>
+            <when test="sortField == 'createdTime'">t.created_time</when>
+            <when test="sortField == 'lastUpdatedTime'">t.last_updated_time</when>
+            <otherwise>t.sort</otherwise>
         </choose>
         <choose>
             <when test="sortOrder == 'ascend'">ASC</when>

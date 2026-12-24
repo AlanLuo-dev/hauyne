@@ -1,9 +1,11 @@
 package com.luoyx.hauyne.mybatisplus.service.impl;
 
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.luoyx.hauyne.mybatisplus.dto.DeletedRecord;
 import com.luoyx.hauyne.mybatisplus.dto.PageResult;
 import com.luoyx.hauyne.mybatisplus.injector.logicdelete.condition.LambdaLogicDeleteWrapper;
 import com.luoyx.hauyne.mybatisplus.injector.logicdelete.condition.LogicDeleteByBatchIdsCondition;
@@ -15,6 +17,7 @@ import com.luoyx.hauyne.mybatisplus.service.BaseService;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 父Service类，继承了Mybatis-Plus框架的ServiceImpl类，可自行扩展
@@ -88,5 +91,36 @@ public class BaseServiceImpl<N extends GenericMapper<T>, T> extends ServiceImpl<
     @Override
     public int logicDelete(LambdaLogicDeleteWrapper<T> wrapper) {
         return baseMapper.logicDelete(wrapper);
+    }
+
+    @Override
+    public DeletedRecord<T> getDeletedById(Serializable id) {
+        return baseMapper.selectDeletedById(Objects.requireNonNull(id, "主键不能为空"));
+    }
+
+    @Override
+    public List<DeletedRecord<T>> listDeleted(LambdaQueryWrapper<T> wrapper) {
+        return baseMapper.selectDeletedList(wrapper);
+    }
+
+    @Override
+    public PageResult<DeletedRecord<T>> pageDeleted(PageQuery page, LambdaQueryWrapper<T> wrapper) {
+        if (page == null || page.getPageIndex() == null || page.getPageIndex() < 1
+                || page.getPageSize() == null || page.getPageSize() < 1 || page.getPageSize() > 500) {
+            throw new IllegalArgumentException("回收站页码必须为正数，每页记录数范围为 1 到 500");
+        }
+        try (Page<DeletedRecord<T>> ignored = PageHelper.startPage(page.getPageIndex(), page.getPageSize())) {
+            return setPageResult(baseMapper.selectDeletedList(wrapper));
+        }
+    }
+
+    @Override
+    public int restoreByIds(Collection<? extends Serializable> ids) {
+        return baseMapper.restoreByIds(ids);
+    }
+
+    @Override
+    public int purgeByIds(Collection<? extends Serializable> ids) {
+        return baseMapper.purgeByIds(ids);
     }
 }

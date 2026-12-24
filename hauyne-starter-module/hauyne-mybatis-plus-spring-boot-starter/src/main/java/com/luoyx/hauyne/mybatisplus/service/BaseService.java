@@ -1,15 +1,16 @@
 package com.luoyx.hauyne.mybatisplus.service;
 
 
-import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.luoyx.hauyne.mybatisplus.dto.DeletedRecord;
 import com.luoyx.hauyne.mybatisplus.dto.PageResult;
 import com.luoyx.hauyne.mybatisplus.injector.logicdelete.condition.LambdaLogicDeleteWrapper;
 import com.luoyx.hauyne.mybatisplus.query.PageQuery;
-import org.apache.ibatis.annotations.Param;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 父Service接口，继承 Mybatis-Plus框架提供的泛型Service接口，可自行扩展
@@ -63,5 +64,35 @@ public interface BaseService<T> extends IService<T> {
      * @param wrapper Lambda条件
      * @return
      */
-    int logicDelete(@Param(Constants.WRAPPER) LambdaLogicDeleteWrapper<T> wrapper);
+    int logicDelete(LambdaLogicDeleteWrapper<T> wrapper);
+
+    default int logicDeleteByIds(Collection<? extends Serializable> ids) {
+        return logicDeleteByBatchIds(ids);
+    }
+
+    DeletedRecord<T> getDeletedById(Serializable id);
+
+    List<DeletedRecord<T>> listDeleted(LambdaQueryWrapper<T> wrapper);
+
+    default List<DeletedRecord<T>> listDeleted() {
+        return listDeleted(null);
+    }
+
+    PageResult<DeletedRecord<T>> pageDeleted(PageQuery page, LambdaQueryWrapper<T> wrapper);
+
+    default PageResult<DeletedRecord<T>> pageDeleted(PageQuery page) {
+        return pageDeleted(page, null);
+    }
+
+    default int restoreById(Serializable id) {
+        return restoreByIds(List.of(id));
+    }
+
+    int restoreByIds(Collection<? extends Serializable> ids);
+
+    default int purgeById(Serializable id) {
+        return purgeByIds(List.of(id));
+    }
+
+    int purgeByIds(Collection<? extends Serializable> ids);
 }

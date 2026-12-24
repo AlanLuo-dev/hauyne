@@ -6,6 +6,7 @@ import com.luoyx.hauyne.admin.sys.query.DictTypeQuery;
 import com.luoyx.hauyne.admin.sys.response.DeletedDictTypePageResultVO;
 import com.luoyx.hauyne.common.enums.EnableStatusEnum;
 import com.luoyx.hauyne.mybatisplus.mapper.GenericMapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -19,6 +20,12 @@ import java.util.List;
  * @since 2021-04-15
  */
 public interface DictTypeMapper extends GenericMapper<DictType> {
+
+    /** 在删除事务中锁定父记录并读取内置标记。 */
+    List<DictType> selectForDeletion(@Param("ids") List<Long> ids);
+
+    /** 写入字典值前锁定所属类型，防止并发删除。 */
+    Long selectIdForShare(@Param("id") Long id);
 
     /**
      * 查询字典类型编码是否已存在

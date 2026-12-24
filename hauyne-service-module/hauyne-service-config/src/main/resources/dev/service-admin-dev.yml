@@ -6,7 +6,7 @@ server:
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/hauyne_admin_dev?useSSL=true&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&allowMultiQueries=true
+    url: jdbc:mysql://localhost:3306/hauyne_admin_dev?useSSL=true&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: 123456
 
@@ -22,6 +22,13 @@ spring:
 
       # 连接池启动时初始化的连接数 (可选，默认会根据 minimum-idle 动态调整)
       # initial-size: 5
+
+hauyne:
+  logic-delete:
+    validate-tables:
+      - hyn_sys_dict_type
+      - hyn_sys_dict_item
+      - hyn_sys_login_history
 
 # 登录查询签名密钥
 login:

@@ -1,35 +1,39 @@
 package com.luoyx.hauyne.mybatisplus.injector.logicdelete;
 
-import com.luoyx.hauyne.mybatisplus.injector.logicdelete.method.LogicDeleteById;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * 逻辑删除的配置属性
- *
- * @author luo_yingxiong@163.com
- * @since 0.2.0
- *
- * @see LogicDeleteById
- */
+import java.util.List;
+import java.util.regex.Pattern;
+
+/** 归档表和业务表使用相同的数据源。 */
 @Getter
 @Setter
 @ConfigurationProperties(prefix = "hauyne.logic-delete")
 public class LogicDeleteProperties {
 
-    /**
-     * 归档表的表名前缀，默认为: _deleted_
-     */
+    private static final Pattern IDENTIFIER = Pattern.compile("[a-zA-Z_][a-zA-Z0-9_]*");
+
     private String deletedTableNamePrefix = "_deleted_";
-
-    /**
-     * 归档表中记录删除者id的字段名，默认为: deleted_by
-     */
     private String deletedByColumnName = "deleted_by";
-
-    /**
-     * 归档表中记录删除时间的字段名，默认为: deleted_time
-     */
     private String deletedTimeColumnName = "deleted_time";
+
+    /** 启动时校验的业务表名，默认不访问数据库。 */
+    private List<String> validateTables = List.of();
+
+    public void validate() {
+        checkIdentifier(deletedTableNamePrefix);
+        checkIdentifier(deletedByColumnName);
+        checkIdentifier(deletedTimeColumnName);
+        if (deletedByColumnName.equalsIgnoreCase(deletedTimeColumnName)) {
+            throw new IllegalArgumentException("归档审计列名不能相同");
+        }
+    }
+
+    static void checkIdentifier(String name) {
+        if (name == null || !IDENTIFIER.matcher(name).matches()) {
+            throw new IllegalArgumentException("表名、归档表前缀和审计列名必须是非空的 SQL 标识符");
+        }
+    }
 }

@@ -51,9 +51,11 @@
         </where>
         ORDER BY
         <choose>
-            <when test="sortField != null and sortField != ''">
-                ${sortField}
-            </when>
+            <when test="sortField == 'id'">t.id</when>
+            <when test="sortField == 'dictItemCode'">t.dict_item_code</when>
+            <when test="sortField == 'dictItemName'">t.dict_item_name</when>
+            <when test="sortField == 'createdTime'">t.created_time</when>
+            <when test="sortField == 'lastUpdatedTime'">t.last_updated_time</when>
             <otherwise>
                 t.sort
             </otherwise>
@@ -68,8 +70,7 @@
         select count(*) from hyn_sys_dict_item where dict_type_id = #{dictTypeId}
     </select>
 
-    <!-- 统计字典类型的字典值 -->
-    <select id="countByDictTypeIds" parameterType="java.util.List" resultType="string">
+    <select id="findReferencedTypeName" resultType="string" useCache="false" flushCache="true">
         SELECT
             t.dict_type_name
         FROM
@@ -79,6 +80,7 @@
         <foreach collection="dictTypeIds" item="item" open="(" separator="," close=")">
             #{item}
         </foreach>
+        LIMIT 1 FOR SHARE
     </select>
 
     <!-- 按字典类型编码 查询字典选项，升序排序 -->

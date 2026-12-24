@@ -3,6 +3,7 @@ package com.luoyx.hauyne.mybatisplus.autoconfigure;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.baomidou.mybatisplus.core.injector.ISqlInjector;
 import com.luoyx.hauyne.mybatisplus.injector.MySqlInjector;
+import com.luoyx.hauyne.mybatisplus.injector.logicdelete.ArchiveSchemaValidator;
 import com.luoyx.hauyne.mybatisplus.injector.logicdelete.LogicDeleteProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
@@ -10,6 +11,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+import javax.sql.DataSource;
 
 /**
  * MybatisPlus配置
@@ -20,8 +24,15 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 @Configuration
 @EnableConfigurationProperties(LogicDeleteProperties.class)
+@EnableTransactionManagement
 @MapperScan("com.luoyx.hauyne.**.mapper")
 public class MybatisPlusAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public ArchiveSchemaValidator archiveSchemaValidator(DataSource dataSource, LogicDeleteProperties properties) {
+        return new ArchiveSchemaValidator(dataSource, properties);
+    }
 
     @Bean
     @ConditionalOnMissingBean(value = MetaObjectHandler.class)

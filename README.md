@@ -78,6 +78,8 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 ### 3. 创建数据库并导入 SQL
 
+已有 admin 库请先阅读[归档删除升级与使用说明](docs/logic-delete.md)，使用[增量升级脚本](SQL/upgrade_admin_logic_delete.sql)保留历史记录。下方的全量初始化脚本会重建表，只适用于新库。
+
 在 MySQL 中创建以下三个数据库：
 
 - `hauyne_admin_dev`

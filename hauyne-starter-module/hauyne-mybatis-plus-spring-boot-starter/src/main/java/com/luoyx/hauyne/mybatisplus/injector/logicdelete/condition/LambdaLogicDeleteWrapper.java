@@ -1,116 +1,118 @@
 package com.luoyx.hauyne.mybatisplus.injector.logicdelete.condition;
 
 import com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper;
-import com.baomidou.mybatisplus.core.conditions.SharedString;
-import com.baomidou.mybatisplus.core.conditions.query.Query;
-import com.baomidou.mybatisplus.core.conditions.segments.MergeSegments;
-import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.baomidou.mybatisplus.core.toolkit.ArrayUtils;
+import com.baomidou.mybatisplus.core.conditions.ISqlSegment;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
-import com.luoyx.hauyne.security.context.UserContextHolder;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Predicate;
+import java.util.Collection;
+import java.util.function.Consumer;
 
-public class LambdaLogicDeleteWrapper<T> extends AbstractLambdaWrapper<T, LambdaLogicDeleteWrapper<T>>
-        implements Query<LambdaLogicDeleteWrapper<T>, T, SFunction<T, ?>> {
+/**
+ * 仅用于生成删除目标的筛选条件。审计值在实际归档时生成。
+ * 不接受原生 SQL 作为删除谓词，也不允许通过 last 等方法修改锁定语句。
+ */
+public final class LambdaLogicDeleteWrapper<T>
+        extends AbstractLambdaWrapper<T, LambdaLogicDeleteWrapper<T>> {
 
-    /**
-     * 查询字段
-     */
-    private SharedString sqlSelect = new SharedString();
-
-    // 审计字段
-    private final Long deletedBy;
-    private final LocalDateTime deletedTime;
-
-
-    /**
-     * 不建议直接 new 该实例，使用 Wrappers.lambdaQuery(entity)
-     */
     public LambdaLogicDeleteWrapper() {
         this(null);
     }
 
     public LambdaLogicDeleteWrapper(T entity) {
-        super.setEntity(entity);
-        super.initNeed();
-
-        // 设置为当前用户id、当前时间
-        this.deletedBy = Optional.ofNullable(UserContextHolder.getUserId()).orElse(0L);
-        this.deletedTime = LocalDateTime.now();
+        setEntity(entity);
+        initNeed();
     }
 
-    /**
-     * 不建议直接 new 该实例，使用 Wrappers.lambdaQuery(...)
-     */
-    LambdaLogicDeleteWrapper(T entity, Class<T> entityClass, SharedString sqlSelect, AtomicInteger paramNameSeq,
-                             Map<String, Object> paramNameValuePairs, MergeSegments mergeSegments) {
-        super.setEntity(entity);
-        this.paramNameSeq = paramNameSeq;
-        this.paramNameValuePairs = paramNameValuePairs;
-        this.expression = mergeSegments;
-        this.sqlSelect = sqlSelect;
-        setEntityClass(entityClass);
-
-        // 设置为当前用户id、当前时间
-        this.deletedBy = Optional.ofNullable(UserContextHolder.getUserId()).orElse(0L);
-        this.deletedTime = LocalDateTime.now();
-    }
-
-    @SafeVarargs
-    @Override
-    public final LambdaLogicDeleteWrapper<T> select(SFunction<T, ?>... columns) {
-        if (ArrayUtils.isNotEmpty(columns)) {
-            this.sqlSelect.setStringValue(columnsToString(false, columns));
-        }
-        return typedThis;
-    }
-
-    @Override
-    public LambdaLogicDeleteWrapper<T> select(Predicate<TableFieldInfo> predicate) {
-        return select(getEntityClass(), predicate);
-    }
-
-    /**
-     * 过滤查询的字段信息(主键除外!)
-     * <p>例1: 只要 java 字段名以 "test" 开头的             -> select(i -&gt; i.getProperty().startsWith("test"))</p>
-     * <p>例2: 只要 java 字段属性是 CharSequence 类型的     -> select(TableFieldInfo::isCharSequence)</p>
-     * <p>例3: 只要 java 字段没有填充策略的                 -> select(i -&gt; i.getFieldFill() == FieldFill.DEFAULT)</p>
-     * <p>例4: 要全部字段                                   -> select(i -&gt; true)</p>
-     * <p>例5: 只要主键字段                                 -> select(i -&gt; false)</p>
-     *
-     * @param predicate 过滤方式
-     * @return this
-     */
-    @Override
-    public LambdaLogicDeleteWrapper<T> select(Class<T> entityClass, Predicate<TableFieldInfo> predicate) {
-        setEntityClass(entityClass);
-        this.sqlSelect.setStringValue(TableInfoHelper.getTableInfo(getEntityClass()).chooseSelect(predicate));
-        return typedThis;
-    }
-
-    @Override
-    public String getSqlSelect() {
-        return sqlSelect.getStringValue();
-    }
-
-    /**
-     * 用于生成嵌套 sql
-     * <p>故 sqlSelect 不向下传递</p>
-     */
     @Override
     protected LambdaLogicDeleteWrapper<T> instance() {
-        return new LambdaLogicDeleteWrapper<>(getEntity(), getEntityClass(), null, paramNameSeq, paramNameValuePairs, new MergeSegments());
+        LambdaLogicDeleteWrapper<T> child = new LambdaLogicDeleteWrapper<>(getEntity());
+        child.setEntityClass(getEntityClass());
+        child.paramNameSeq = paramNameSeq;
+        child.paramNameValuePairs = paramNameValuePairs;
+        return child;
     }
 
     @Override
-    public LambdaLogicDeleteWrapper<T> select(boolean condition, List<SFunction<T, ?>> columns) {
-        return null;
+    protected ISqlSegment inExpression(Collection<?> values) {
+        return inExpression(values == null ? null : values.toArray());
+    }
+
+    @Override
+    protected ISqlSegment inExpression(Object[] values) {
+        if (values == null || values.length == 0) {
+            throw new IllegalArgumentException("归档删除的 IN 和 NOT IN 条件不能为空");
+        }
+        return super.inExpression(values);
+    }
+
+    @Override
+    protected LambdaLogicDeleteWrapper<T> addNestedCondition(boolean condition, Consumer<LambdaLogicDeleteWrapper<T>> consumer) {
+        return super.addNestedCondition(condition, child -> {
+            consumer.accept(child);
+            if (child.isEmptyOfNormal()) {
+                throw new IllegalArgumentException("归档删除不能使用空的嵌套条件");
+            }
+            child.validateForDelete();
+        });
+    }
+
+    private LambdaLogicDeleteWrapper<T> rejectRawSql(boolean condition) {
+        if (condition) {
+            throw new IllegalArgumentException("归档删除不允许原生 SQL 片段，请使用 Lambda 条件");
+        }
+        return this;
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> apply(boolean condition, String sql, Object... values) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> exists(boolean condition, String sql, Object... values) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> eqSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> gtSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> geSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> leSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> ltSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> inSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    @Override
+    public LambdaLogicDeleteWrapper<T> notInSql(boolean condition, SFunction<T, ?> column, String sql) {
+        return rejectRawSql(condition);
+    }
+
+    public void validateForDelete() {
+        if (isEmptyOfWhere() || !getExpression().getGroupBy().isEmpty()
+                || !getExpression().getHaving().isEmpty() || !getExpression().getOrderBy().isEmpty()
+                || !lastSql.getStringValue().isBlank()) {
+            throw new IllegalArgumentException("归档删除需要有效的 WHERE 条件，不能附加分组、排序或尾部 SQL");
+        }
     }
 }

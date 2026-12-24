@@ -1,7 +1,6 @@
 package com.luoyx.hauyne.admin.sys.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.google.common.base.CaseFormat;
 import com.luoyx.hauyne.admin.api.sys.enums.YesNoEnum;
 import com.luoyx.hauyne.admin.sys.converter.DictTypeConverter;
 import com.luoyx.hauyne.admin.sys.entity.DictType;
@@ -15,20 +14,16 @@ import com.luoyx.hauyne.admin.sys.response.DictTypeDetailVO;
 import com.luoyx.hauyne.admin.sys.service.DictTypeService;
 import com.luoyx.hauyne.common.enums.EnableStatusEnum;
 import com.luoyx.hauyne.mybatisplus.dto.PageResult;
-import com.luoyx.hauyne.mybatisplus.injector.logicdelete.condition.LogicDeleteByBatchIdsCondition;
-import com.luoyx.hauyne.mybatisplus.query.PageQuery;
 import com.luoyx.hauyne.mybatisplus.service.impl.BaseServiceImpl;
 import com.luoyx.hauyne.web.exception.ResourceNotFoundException;
 import com.luoyx.hauyne.web.exception.ValidateException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Objects;
 
 /**
  * <p>
@@ -38,7 +33,6 @@ import java.util.stream.Collectors;
  * @author LuoYingxiong
  * @since 2021-04-15
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictType> implements DictTypeService {
@@ -139,31 +133,34 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     }
 
     /**
-     * 删除单个字典类型
+     * 锁定并校验整批字典类型，全部满足删除条件后才归档。
      *
      * @param ids 字典类型id列表
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
-        List<DictType> dictTypeList = baseMapper.selectByIds(ids);
-        if (CollectionUtils.isEmpty(dictTypeList)) {
+        if (CollectionUtils.isEmpty(ids) || ids.stream().anyMatch(Objects::isNull)) {
+            throw new ValidateException("字典类型 ID 不能为空");
+        }
+        List<Long> targetIds = ids.stream().distinct().sorted().toList();
+        List<DictType> types = baseMapper.selectForDeletion(targetIds);
+        if (types.isEmpty()) {
             throw new ResourceNotFoundException("字典类型不存在");
         }
-        Map<Long, DictType> dictTypeMap = dictTypeList.stream().collect(Collectors.toMap(DictType::getId, item -> item));
-        for (Long id : ids) {
-            if (!dictTypeMap.containsKey(id)) {
-                log.info("字典类型Id {} 不存在", id);
-                throw new ValidateException("部分字典类型不存在，请刷新后重试");
-            }
-            if (YesNoEnum.YES.equals(dictTypeMap.get(id).getBuiltin())) {
-                throw new ValidateException("系统内置的字典类型禁止删除");
-            }
+        if (types.size() != targetIds.size()) {
+            throw new ValidateException("部分字典类型不存在，请刷新后重试");
         }
-        List<String> dictTypeNames = dictItemMapper.countByDictTypeIds(ids);
-        if (CollectionUtils.isNotEmpty(dictTypeNames)) {
-            throw new ValidateException("字典类型“" + dictTypeNames.get(0) + "”有字典值，需要删除字典值才能删除字典类型");
+        if (types.stream().anyMatch(type -> YesNoEnum.YES.equals(type.getBuiltin()))) {
+            throw new ValidateException("系统内置的字典类型禁止删除");
         }
-        baseMapper.logicDeleteByBatchIds(new LogicDeleteByBatchIdsCondition(ids));
+        String referencedType = dictItemMapper.findReferencedTypeName(targetIds);
+        if (referencedType != null) {
+            throw new ValidateException("字典类型“" + referencedType + "”有字典值，需要删除字典值才能删除字典类型");
+        }
+        if (logicDeleteByBatchIds(targetIds) != targetIds.size()) {
+            throw new ValidateException("字典类型删除数量不一致，请刷新后重试");
+        }
     }
 
     /**
@@ -207,18 +204,6 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
     @Override
     public PageResult<DeletedDictTypePageResultVO> findDeletedPage(DictTypeQuery query) {
         PageHelper.startPage(query.getPageIndex(), query.getPageSize());
-        final String sortField = query.getSortField();
-        final String sortOrder = query.getSortOrder();
-
-        // 排序字段、排序方式都不为空时才能排序
-        if (StringUtils.hasText(sortField) && StringUtils.hasText(sortOrder)) {
-
-            // 驼峰命名 转为 蛇形命名
-            String lowerUnderscoreSortField = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, sortField);
-            String sortOrderSqlKeyword = PageQuery.SortOrderEnum.SORT_ORDER_MAP.get(sortOrder);
-            PageHelper.orderBy(lowerUnderscoreSortField + " " + sortOrderSqlKeyword);
-        }
-
         return setPageResult(baseMapper.findDeletedPage(query));
     }
 }
