@@ -27,8 +27,8 @@ public interface GenericMapper<T> extends BaseMapper<T> {
     /**
      * 执行由业务 Mapper 定义的查询。调用前通过 PageHelper 设置分页参数即可取得分页结果。
      *
-     * @param <U> 每行查询结果的类型
-     * @param <Q> 分页查询条件的类型
+     * @param <U>   每行查询结果的类型
+     * @param <Q>   分页查询条件的类型
      * @param query 业务筛选条件和分页参数
      * @return 符合条件的结果列表
      */

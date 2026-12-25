@@ -24,8 +24,8 @@ public interface BaseService<T> extends IService<T> {
     /**
      * 分页查询业务数据并统计符合条件的总条数。
      *
-     * @param <U> 每行查询结果的类型
-     * @param <Q> 分页查询条件的类型
+     * @param <U>   每行查询结果的类型
+     * @param <Q>   分页查询条件的类型
      * @param query 分页参数及业务筛选条件
      * @return 当前页记录及分页统计信息
      */
@@ -35,8 +35,8 @@ public interface BaseService<T> extends IService<T> {
     /**
      * 分页查询业务数据，可按需跳过总条数统计。
      *
-     * @param <U> 每行查询结果的类型
-     * @param <Q> 分页查询条件的类型
+     * @param <U>   每行查询结果的类型
+     * @param <Q>   分页查询条件的类型
      * @param query 分页参数及业务筛选条件
      * @param count 是否执行总条数查询
      * @return 当前页记录及分页信息
@@ -109,7 +109,7 @@ public interface BaseService<T> extends IService<T> {
     /**
      * 按业务实体字段筛选并分页查询回收站。
      *
-     * @param page 分页参数，页码从 1 开始，每页 1 至 500 条
+     * @param page    分页参数，页码从 1 开始，每页 1 至 500 条
      * @param wrapper 基于业务实体的筛选和排序条件，传 {@code null} 查询全部
      * @return 含归档记录、总条数及页码信息的分页结果
      * @throws IllegalArgumentException 分页参数缺失或超出允许范围

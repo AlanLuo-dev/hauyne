@@ -151,7 +151,7 @@ public final class ArchiveMethod extends AbstractMethod {
      * 注册回收站查询。列表查询支持实体条件和排序，未指定排序或附加 SQL 时默认按主键倒序。
      *
      * @param mapper 查询所属的业务 Mapper 接口
-     * @param table 用于构造查询条件和快照映射的业务表元数据
+     * @param table  用于构造查询条件和快照映射的业务表元数据
      * @return 将归档行映射为 {@link DeletedRecord} 的查询语句
      */
     private MappedStatement readStatement(Class<?> mapper, TableInfo table) {
@@ -205,7 +205,7 @@ public final class ArchiveMethod extends AbstractMethod {
      * 为当前 Mapper 创建或复用回收站结果映射。原实体作为嵌套快照，主键和删除审计信息单独映射。
      *
      * @param mapper 用于区分不同实体结果映射的业务 Mapper 接口
-     * @param table 提供主键类型和原实体查询映射的业务表元数据
+     * @param table  提供主键类型和原实体查询映射的业务表元数据
      * @return {@link DeletedRecord} 结果映射的完整标识
      */
     private String deletedRecordMap(Class<?> mapper, TableInfo table) {

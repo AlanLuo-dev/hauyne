@@ -328,7 +328,7 @@ class LogicDeleteIntegrationTest {
     /**
      * 核对业务表和归档表的记录总数。
      *
-     * @param active 预期保留的业务记录数
+     * @param active  预期保留的业务记录数
      * @param deleted 预期保留的归档记录数
      */
     private void assertCounts(int active, int deleted) {
@@ -443,7 +443,7 @@ class LogicDeleteIntegrationTest {
         /**
          * 创建启用归档 SQL、分页和异常行数模拟的 MyBatis 会话，并注册测试 Mapper。
          *
-         * @param source 事务管理器使用的测试数据源
+         * @param source     事务管理器使用的测试数据源
          * @param properties 测试归档表及审计列配置
          * @param wrongCount 模拟指定写操作返回异常行数的拦截器
          * @return 由 Spring 管理事务的 MyBatis 会话模板

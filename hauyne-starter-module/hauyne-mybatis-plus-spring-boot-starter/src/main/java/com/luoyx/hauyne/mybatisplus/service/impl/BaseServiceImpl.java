@@ -31,8 +31,8 @@ public class BaseServiceImpl<N extends GenericMapper<T>, T> extends ServiceImpl<
     /**
      * 使用默认的总条数统计方式分页查询业务数据。
      *
-     * @param <U> 每行查询结果的类型
-     * @param <Q> 分页查询条件的类型
+     * @param <U>   每行查询结果的类型
+     * @param <Q>   分页查询条件的类型
      * @param query 分页参数及业务筛选条件
      * @return 当前页记录及分页统计信息
      */
@@ -44,8 +44,8 @@ public class BaseServiceImpl<N extends GenericMapper<T>, T> extends ServiceImpl<
     /**
      * 将当前请求的分页参数交给 PageHelper，再执行业务 Mapper 的查询。
      *
-     * @param <U> 每行查询结果的类型
-     * @param <Q> 分页查询条件的类型
+     * @param <U>   每行查询结果的类型
+     * @param <Q>   分页查询条件的类型
      * @param query 分页参数及业务筛选条件
      * @param count 是否执行总条数查询
      * @return 当前页记录及分页信息
@@ -59,7 +59,7 @@ public class BaseServiceImpl<N extends GenericMapper<T>, T> extends ServiceImpl<
     /**
      * 将 PageHelper 返回的分页列表转换为统一分页结果。
      *
-     * @param <U> 每行查询结果的类型
+     * @param <U>  每行查询结果的类型
      * @param list 业务 Mapper 返回的查询结果
      * @return 从 {@link Page} 提取的记录和分页信息，其他列表类型返回未填充的分页对象
      */
@@ -141,7 +141,7 @@ public class BaseServiceImpl<N extends GenericMapper<T>, T> extends ServiceImpl<
     /**
      * 校验页码及每页条数，使用 PageHelper 分页读取归档记录并在查询结束后清理分页上下文。
      *
-     * @param page 分页参数，页码从 1 开始，每页 1 至 500 条
+     * @param page    分页参数，页码从 1 开始，每页 1 至 500 条
      * @param wrapper 基于业务实体的筛选和排序条件，传 {@code null} 查询全部
      * @return 含归档记录、总条数及页码信息的分页结果
      * @throws IllegalArgumentException 分页参数缺失或超出允许范围

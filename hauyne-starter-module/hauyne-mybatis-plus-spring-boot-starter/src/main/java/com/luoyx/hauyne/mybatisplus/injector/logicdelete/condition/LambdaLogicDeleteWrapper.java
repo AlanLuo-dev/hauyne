@@ -78,7 +78,7 @@ public final class LambdaLogicDeleteWrapper<T>
      * 构造并校验嵌套条件，防止子条件全部被跳过后留下空分组。
      *
      * @param condition 是否添加该组嵌套条件
-     * @param consumer 向子构造器添加筛选条件的操作
+     * @param consumer  向子构造器添加筛选条件的操作
      * @return 当前删除条件构造器
      * @throws IllegalArgumentException 启用的嵌套条件为空或包含不支持的子句
      */
@@ -111,8 +111,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制通过 {@code apply} 直接拼接删除谓词。
      *
      * @param condition 是否启用该条件
-     * @param sql 调用方提供的原生 SQL 片段
-     * @param values 片段中的占位符参数
+     * @param sql       调用方提供的原生 SQL 片段
+     * @param values    片段中的占位符参数
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -125,8 +125,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 {@code EXISTS} 子查询筛选删除目标。
      *
      * @param condition 是否启用该条件
-     * @param sql 用于存在性判断的子查询
-     * @param values 子查询中的占位符参数
+     * @param sql       用于存在性判断的子查询
+     * @param values    子查询中的占位符参数
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -139,8 +139,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 SQL 表达式构造“等于”条件。
      *
      * @param condition 是否启用该条件
-     * @param column 参与比较的业务实体字段
-     * @param sql 比较运算右侧的 SQL 表达式
+     * @param column    参与比较的业务实体字段
+     * @param sql       比较运算右侧的 SQL 表达式
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -153,8 +153,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 SQL 表达式构造“大于”条件。
      *
      * @param condition 是否启用该条件
-     * @param column 参与比较的业务实体字段
-     * @param sql 比较运算右侧的 SQL 表达式
+     * @param column    参与比较的业务实体字段
+     * @param sql       比较运算右侧的 SQL 表达式
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -167,8 +167,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 SQL 表达式构造“大于等于”条件。
      *
      * @param condition 是否启用该条件
-     * @param column 参与比较的业务实体字段
-     * @param sql 比较运算右侧的 SQL 表达式
+     * @param column    参与比较的业务实体字段
+     * @param sql       比较运算右侧的 SQL 表达式
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -181,8 +181,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 SQL 表达式构造“小于等于”条件。
      *
      * @param condition 是否启用该条件
-     * @param column 参与比较的业务实体字段
-     * @param sql 比较运算右侧的 SQL 表达式
+     * @param column    参与比较的业务实体字段
+     * @param sql       比较运算右侧的 SQL 表达式
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -195,8 +195,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 SQL 表达式构造“小于”条件。
      *
      * @param condition 是否启用该条件
-     * @param column 参与比较的业务实体字段
-     * @param sql 比较运算右侧的 SQL 表达式
+     * @param column    参与比较的业务实体字段
+     * @param sql       比较运算右侧的 SQL 表达式
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -209,8 +209,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 {@code IN} 子查询筛选删除目标。
      *
      * @param condition 是否启用该条件
-     * @param column 参与匹配的业务实体字段
-     * @param sql 提供候选值的原生 SQL 片段
+     * @param column    参与匹配的业务实体字段
+     * @param sql       提供候选值的原生 SQL 片段
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */
@@ -223,8 +223,8 @@ public final class LambdaLogicDeleteWrapper<T>
      * 限制使用原生 {@code NOT IN} 子查询筛选删除目标。
      *
      * @param condition 是否启用该条件
-     * @param column 参与匹配的业务实体字段
-     * @param sql 提供候选值的原生 SQL 片段
+     * @param column    参与匹配的业务实体字段
+     * @param sql       提供候选值的原生 SQL 片段
      * @return 条件未启用时返回当前构造器
      * @throws IllegalArgumentException 条件启用时拒绝原生 SQL
      */

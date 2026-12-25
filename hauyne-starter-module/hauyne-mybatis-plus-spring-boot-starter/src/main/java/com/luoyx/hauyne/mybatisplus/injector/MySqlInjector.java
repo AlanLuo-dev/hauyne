@@ -32,8 +32,8 @@ public class MySqlInjector extends DefaultSqlInjector {
      * 为当前 Mapper 收集默认 CRUD 方法和适用的归档方法。
      *
      * @param configuration 当前数据源的 MyBatis 配置
-     * @param mapperClass 待注入方法的 Mapper 接口
-     * @param tableInfo 对应实体的表名、主键、字段和原生逻辑删除配置
+     * @param mapperClass   待注入方法的 Mapper 接口
+     * @param tableInfo     对应实体的表名、主键、字段和原生逻辑删除配置
      * @return 需要向该 Mapper 注册的全部方法
      */
     @Override

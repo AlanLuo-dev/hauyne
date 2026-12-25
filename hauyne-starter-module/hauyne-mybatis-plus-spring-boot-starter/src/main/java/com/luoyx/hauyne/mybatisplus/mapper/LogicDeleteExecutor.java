@@ -65,7 +65,7 @@ final class LogicDeleteExecutor {
     /**
      * 按主键分批锁定业务记录，逐批归档并删除原记录。
      *
-     * @param ids 待归档的业务主键集合
+     * @param ids   待归档的业务主键集合
      * @param audit 各批次共用的删除人和删除时间
      * @return 实际从业务表删除的总行数
      */
@@ -89,7 +89,7 @@ final class LogicDeleteExecutor {
     /**
      * 复制一批已锁定的业务记录，确认归档行数符合预期后再删除原记录。
      *
-     * @param ids 当前批次已锁定的业务主键
+     * @param ids   当前批次已锁定的业务主键
      * @param audit 写入归档表的删除人和删除时间
      * @return 本批次从业务表删除的行数
      */
@@ -128,7 +128,7 @@ final class LogicDeleteExecutor {
      * 按已锁定的主键删除记录，并核对实际影响行数。
      *
      * @param operation 删除原记录使用 {@link Operation#DELETE_ACTIVE}，清理归档使用 {@link Operation#PURGE}
-     * @param ids 当前批次已锁定的主键
+     * @param ids       当前批次已锁定的主键
      * @return 本批次实际删除的行数
      */
     private int deleteLocked(Operation operation, List<Serializable> ids) {
@@ -140,8 +140,8 @@ final class LogicDeleteExecutor {
     /**
      * 按输入顺序去重，分批锁定实际存在的记录，只将命中的主键交给后续操作。
      *
-     * @param ids 请求处理的主键集合，允许为 {@code null} 或空集合
-     * @param lock 指定锁定业务表或归档表的查询操作
+     * @param ids    请求处理的主键集合，允许为 {@code null} 或空集合
+     * @param lock   指定锁定业务表或归档表的查询操作
      * @param action 接收本批次已锁定的主键并返回实际处理行数的操作
      * @return 各批次处理行数之和，集合为空或均未命中时为 0
      * @throws IllegalArgumentException 主键集合中含有 {@code null} 元素
@@ -164,7 +164,7 @@ final class LogicDeleteExecutor {
     /**
      * 将主键列表按每批最多 {@value #BATCH_SIZE} 个拆分，各批次在调用方的事务内依次执行。
      *
-     * @param ids 要分批处理的主键列表
+     * @param ids    要分批处理的主键列表
      * @param action 接收一批主键并返回该批影响行数的操作
      * @return 所有批次的影响行数之和
      */
@@ -179,9 +179,9 @@ final class LogicDeleteExecutor {
     /**
      * 校验当前写入步骤是否处理了所有已锁定的记录。
      *
-     * @param step 用于定位异常的操作名称
+     * @param step     用于定位异常的操作名称
      * @param expected 本批次锁定的记录数
-     * @param actual 数据库返回的影响行数
+     * @param actual   数据库返回的影响行数
      * @throws IllegalStateException 实际影响行数与锁定记录数不一致
      */
     private static void checkRows(String step, int expected, int actual) {

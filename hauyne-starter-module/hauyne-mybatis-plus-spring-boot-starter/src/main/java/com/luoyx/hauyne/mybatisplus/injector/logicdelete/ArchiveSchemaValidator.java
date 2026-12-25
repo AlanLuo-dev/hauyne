@@ -57,7 +57,7 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
      * 核对主键、审计列、业务列类型和可空性，并检查归档表额外的列能否省略赋值。
      *
      * @param connection 用于读取业务表和归档表元数据的连接
-     * @param table 配置中的业务表名，归档表名由前缀推导
+     * @param table      配置中的业务表名，归档表名由前缀推导
      * @throws SQLException JDBC 驱动读取表结构失败
      * @throws IllegalStateException 表、主键或列定义不满足归档要求
      */
@@ -89,7 +89,7 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
      * 按数据库的标识符大小写规则读取表定义，并转义表名中的下划线以精确匹配 JDBC 查询模式。
      *
      * @param connection 提供当前目录、模式和元数据的连接
-     * @param name 待读取的业务表名或归档表名
+     * @param name       待读取的业务表名或归档表名
      * @return 表名、单列主键及按列名索引的列定义
      * @throws SQLException JDBC 驱动读取元数据失败
      * @throws IllegalStateException 找不到表、表缺少主键或使用复合主键
@@ -129,8 +129,8 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
     /**
      * 校验单张表所需的 JDBC 元数据。
      *
-     * @param name 表名
-     * @param key 唯一的主键列名
+     * @param name    表名
+     * @param key     唯一的主键列名
      * @param columns 按列名检索的列定义，忽略大小写
      */
     private record Table(String name, String key, Map<String, Column> columns) {
@@ -151,11 +151,11 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
     /**
      * 用于比较业务列与归档列存储能力的列定义。
      *
-     * @param jdbcType JDBC 类型代码
-     * @param typeName 数据库报告的类型名称
-     * @param size 列容量，数值类型表示总精度
-     * @param scale 小数位数
-     * @param nullable 是否允许写入 {@code NULL}
+     * @param jdbcType   JDBC 类型代码
+     * @param typeName   数据库报告的类型名称
+     * @param size       列容量，数值类型表示总精度
+     * @param scale      小数位数
+     * @param nullable   是否允许写入 {@code NULL}
      * @param hasDefault 是否具有默认值、自增属性或生成列属性
      */
     private record Column(int jdbcType, String typeName, int size, int scale, boolean nullable, boolean hasDefault) {
