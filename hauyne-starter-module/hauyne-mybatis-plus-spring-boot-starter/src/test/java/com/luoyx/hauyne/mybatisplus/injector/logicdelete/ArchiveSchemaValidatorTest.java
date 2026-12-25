@@ -10,7 +10,6 @@ import org.springframework.context.support.GenericApplicationContext;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -27,13 +26,24 @@ class ArchiveSchemaValidatorTest {
     private final LogicDeleteProperties properties = new LogicDeleteProperties();
     private final ArchiveSchemaValidator validator = new ArchiveSchemaValidator(dataSource, properties);
 
-    /**
-     * 验证未配置校验表时，即使数据源没有连接地址也能跳过检查。
-     */
     @Test
-    void emptyListSkipsDatabaseAccess() {
-        // 此时尚未配置 JDBC URL。
-        validator.afterSingletonsInstantiated();
+    void skipsTablesWithoutLocalArchive() throws SQLException {
+        try (Connection connection = openDatabase(); Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE app_order (id bigint)");
+            statement.execute("CREATE TABLE xdeletedXapp_order (id bigint)");
+            statement.execute("CREATE SCHEMA other");
+            statement.execute("CREATE TABLE other._deleted_app_order (id bigint)");
+            validator.afterSingletonsInstantiated();
+        }
+    }
+
+    @Test
+    void rejectsArchiveWithoutBusinessTable() throws SQLException {
+        try (Connection connection = openDatabase(); Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE _deleted_app_order (id bigint primary key)");
+            var error = assertThrows(IllegalStateException.class, validator::afterSingletonsInstantiated);
+            assertTrue(error.getMessage().contains("APP_ORDER"), error::getMessage);
+        }
     }
 
     /**
@@ -63,12 +73,11 @@ class ArchiveSchemaValidatorTest {
             "_deleted_test_item (id bigint primary key, label varchar(50), deleted_by varchar(50), deleted_time datetime)",
             "_deleted_test_item (id bigint primary key, label varchar(50), deleted_by bigint)",
             "_deleted_test_item (id bigint primary key, label varchar(50), deleted_by bigint, deleted_time datetime, extra int not null)",
-            "_deleted_test_item (id bigint, label varchar(50) primary key, deleted_by bigint, deleted_time datetime)",
-            "_deleted_testXitem (id bigint primary key, label varchar(50), deleted_by bigint, deleted_time datetime)"
+            "_deleted_test_item (id bigint, label varchar(50) primary key, deleted_by bigint, deleted_time datetime)"
     })
     void rejectsIncompatibleSchema(String ddl) {
         IllegalStateException error = assertThrows(IllegalStateException.class, () -> validate(ddl));
-        assertTrue(error.getMessage().contains("_deleted_test_item"), error::getMessage);
+        assertTrue(error.getMessage().toLowerCase(Locale.ROOT).contains("_deleted_test_item"), error::getMessage);
     }
 
     /**
@@ -192,7 +201,6 @@ class ArchiveSchemaValidatorTest {
      * @throws SQLException 打开数据库连接失败
      */
     private Connection openDatabase() throws SQLException {
-        properties.setValidateTables(List.of("test_item"));
         dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL");
         return dataSource.getConnection();
     }

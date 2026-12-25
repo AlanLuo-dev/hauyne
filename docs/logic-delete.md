@@ -12,7 +12,7 @@
 
 ## 开发环境启动校验
 
-新开发库直接使用 [SQL/hauyne_admin_dev.sql](../SQL/hauyne_admin_dev.sql)。[admin 开发配置](../hauyne-service-module/hauyne-service-config/src/main/resources/dev/service-admin-dev.yml) 已开启严格校验。Spring 在启动时只读检查以下三对表，遇到第一对不符合要求的表时终止启动。校验器不会自动改表或迁移数据。
+新开发库直接使用 [SQL/hauyne_admin_dev.sql](../SQL/hauyne_admin_dev.sql)。[admin 开发配置](../hauyne-service-module/hauyne-service-config/src/main/resources/dev/service-admin-dev.yml) 已开启严格校验。Spring 在启动时扫描当前库中所有带归档前缀的物理表并只读检查对应的业务表，遇到第一对不符合要求的表时终止启动。校验器不会自动改表或迁移数据。
 
 ```yaml
 hauyne:
@@ -21,15 +21,11 @@ hauyne:
     deleted-by-column-name: "deleted_by"
     deleted-time-column-name: "deleted_time"
     strict-schema-validation: true
-    validate-tables:
-      - hyn_sys_dict_type
-      - hyn_sys_dict_item
-      - hyn_sys_login_history
 ```
 
 | 校验项目 | 规则 |
 | --- | --- |
-| 范围 | `validate-tables` 填原表名。列表为空时跳过，不影响删除 API。新增归档业务表时将原表加入列表 |
+| 范围 | 存在 `_deleted_app_order` 时校验 `app_order` 与其归档表，缺少原表则启动失败。只有 `app_order` 时跳过检查。归档前缀可自定义 |
 | 两种模式共有 | 两表都必须存在，单列主键同名。原表不能占用审计列名。归档表须有删除人（`BIGINT`）和删除时间（`DATETIME` 或 `TIMESTAMP`） |
 | 兼容模式（Starter 默认） | 检查归档表能否接收原表各列，允许更大的容量、更宽松的可空性，以及可以省略赋值的额外列 |
 | 严格模式（admin dev） | 除两列删除审计字段外，两表列名集合必须相同，忽略列名大小写。比较类型、长度、精度、小数位数、可空性和默认值，拒绝计算生成列 |

@@ -4,11 +4,10 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 绑定 {@code hauyne.logic-delete} 下的归档表命名规则、审计列名及启动校验范围。
+ * 绑定 {@code hauyne.logic-delete} 下的归档表命名规则、审计列名及启动校验模式。
  * 归档表与业务表共用同一数据源。
  */
 @Getter
@@ -34,12 +33,7 @@ public class LogicDeleteProperties {
     private String deletedTimeColumnName = "deleted_time";
 
     /**
-     * 启动时需要校验的业务表名列表。列表为空时跳过数据库结构检查。
-     */
-    private List<String> validateTables = List.of();
-
-    /**
-     * 对校验列表中的表双向核对业务字段，归档表只允许多出删除人和删除时间。
+     * 对自动发现的归档表与业务表双向核对业务字段，归档表只允许多出删除人和删除时间。
      * 默认仅检查归档写入兼容性，建议在开发环境开启严格校验。
      */
     private boolean strictSchemaValidation;

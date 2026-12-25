@@ -87,7 +87,6 @@ class LogicDeleteIntegrationTest {
                 + "operator_id bigint, removed_at datetime)");
         createdArchive = true;
         var properties = context.getBean(LogicDeleteProperties.class);
-        properties.setValidateTables(List.of("hyn_archive_test"));
         new ArchiveSchemaValidator(jdbc.getDataSource(), properties).afterSingletonsInstantiated();
     }
 

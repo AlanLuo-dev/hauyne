@@ -25,12 +25,8 @@ spring:
 
 hauyne:
   logic-delete:
-    # 业务表增删或修改字段时，归档表必须同步迁移，否则阻止项目启动。
+    # 自动发现当前库的归档表。对应业务表增删或修改字段时，归档表必须同步迁移，否则阻止项目启动。
     strict-schema-validation: true
-    validate-tables:
-      - hyn_sys_dict_type
-      - hyn_sys_dict_item
-      - hyn_sys_login_history
 
 # 登录查询签名密钥
 login:

@@ -28,7 +28,7 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
      * 创建使用业务数据源的归档表结构校验器。
      *
      * @param dataSource 业务表和归档表所在的数据源
-     * @param properties 待校验的业务表名、归档前缀及审计列名
+     * @param properties 归档前缀、审计列名及校验模式
      */
     public ArchiveSchemaValidator(DataSource dataSource, LogicDeleteProperties properties) {
         this.dataSource = dataSource;
@@ -36,19 +36,16 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
     }
 
     /**
-     * 依次检查配置中的业务表及其归档表。校验列表为空时直接跳过，避免为此获取数据库连接。
+     * 扫描当前库的归档表，逐一校验对应的业务表。没有归档表的业务表跳过检查。
      *
      * @throws IllegalArgumentException 归档配置中的标识符非法或审计列同名
      * @throws IllegalStateException 无法读取元数据或表结构不兼容
      */
     @Override
     public void afterSingletonsInstantiated() {
-        if (properties.getValidateTables().isEmpty()) {
-            return;
-        }
         properties.validate();
         try (Connection connection = dataSource.getConnection()) {
-            for (String table : properties.getValidateTables()) {
+            for (String table : discoverBusinessTables(connection)) {
                 validate(connection, table);
             }
         } catch (SQLException e) {
@@ -57,10 +54,34 @@ public class ArchiveSchemaValidator implements SmartInitializingSingleton {
     }
 
     /**
+     * 从当前库的物理表中按归档前缀推导业务表名。按字面匹配，避免下划线被当作通配符。
+     *
+     * @param connection 业务库连接
+     * @return 有对应归档表的业务表名列表
+     * @throws SQLException 读取表清单失败
+     */
+    private List<String> discoverBusinessTables(Connection connection) throws SQLException {
+        DatabaseMetaData metadata = connection.getMetaData();
+        String prefix = properties.getDeletedTableNamePrefix();
+        boolean ignoreCase = metadata.storesUpperCaseIdentifiers() || metadata.storesLowerCaseIdentifiers();
+        List<String> tables = new ArrayList<>();
+        try (ResultSet rows = metadata.getTables(connection.getCatalog(), connection.getSchema(),
+                "%", new String[]{"TABLE"})) {
+            while (rows.next()) {
+                String name = rows.getString("TABLE_NAME");
+                if (name.regionMatches(ignoreCase, 0, prefix, 0, prefix.length())) {
+                    tables.add(name.substring(prefix.length()));
+                }
+            }
+        }
+        return tables;
+    }
+
+    /**
      * 先核对主键和删除审计列，再按配置检查业务字段。严格模式一次列出这对表的全部业务字段差异。
      *
      * @param connection 用于读取业务表和归档表元数据的连接
-     * @param table      配置中的业务表名，归档表名由前缀推导
+     * @param table      从归档表名去掉前缀后得到的业务表名
      * @throws SQLException          JDBC 驱动读取表结构失败
      * @throws IllegalStateException 表、主键或列定义不满足归档要求
      */

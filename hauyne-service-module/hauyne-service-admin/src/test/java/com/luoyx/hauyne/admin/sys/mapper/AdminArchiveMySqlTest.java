@@ -37,7 +37,7 @@ class AdminArchiveMySqlTest {
     @Test
     void roundTripAllThreeAdminTables() {
         try (var context = new AnnotationConfigApplicationContext()) {
-            start(context, "hyn_sys_dict_type,hyn_sys_dict_item,hyn_sys_login_history");
+            start(context);
             var jdbc = new JdbcTemplate(context.getBean(DataSource.class));
             var items = context.getBean(DictItemMapper.class);
             var types = context.getBean(DictTypeService.class);
@@ -105,7 +105,7 @@ class AdminArchiveMySqlTest {
                     ) DEFAULT CHARSET=utf8mb4
                     """);
             try (var context = new AnnotationConfigApplicationContext()) {
-                var error = assertThrows(IllegalStateException.class, () -> start(context, "hyn_schema_test"));
+                var error = assertThrows(IllegalStateException.class, () -> start(context));
                 assertFalse(context.isActive());
                 for (String detail : List.of("_deleted_hyn_schema_test", "quantity", "unsigned", "label",
                         "utf8mb4_bin", "utf8mb4_general_ci", "state", "updated_at", "new_name", "old_name")) {
@@ -123,12 +123,10 @@ class AdminArchiveMySqlTest {
      * 使用与 admin 开发环境相同的严格校验配置启动测试容器。
      *
      * @param context 待启动的 Spring 容器
-     * @param tables  逗号分隔的业务表名
      */
-    private void start(AnnotationConfigApplicationContext context, String tables) {
+    private void start(AnnotationConfigApplicationContext context) {
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test", Map.of(
-                "hauyne.logic-delete.strict-schema-validation", true,
-                "hauyne.logic-delete.validate-tables", tables)));
+                "hauyne.logic-delete.strict-schema-validation", true)));
         context.register(TestConfig.class);
         context.refresh();
     }
