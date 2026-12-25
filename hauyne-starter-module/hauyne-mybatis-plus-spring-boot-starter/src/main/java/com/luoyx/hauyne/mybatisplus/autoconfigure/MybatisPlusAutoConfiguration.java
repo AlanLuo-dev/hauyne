@@ -11,6 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.sql.DataSource;
@@ -33,9 +34,10 @@ public class MybatisPlusAutoConfiguration {
      *
      * @param dataSource 业务表与归档表共用的数据源
      * @param properties 归档表命名规则、审计列及待校验的业务表配置
-     * @return 通过 JDBC 元数据检查表结构的校验器
+     * @return 启动阶段检查表结构的校验器，即使应用开启全局懒加载也会初始化
      */
     @Bean
+    @Lazy(false)
     @ConditionalOnMissingBean
     public ArchiveSchemaValidator archiveSchemaValidator(DataSource dataSource, LogicDeleteProperties properties) {
         return new ArchiveSchemaValidator(dataSource, properties);

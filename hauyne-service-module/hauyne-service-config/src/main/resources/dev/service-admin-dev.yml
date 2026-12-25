@@ -25,6 +25,8 @@ spring:
 
 hauyne:
   logic-delete:
+    # 业务表增删或修改字段时，归档表必须同步迁移，否则阻止项目启动。
+    strict-schema-validation: true
     validate-tables:
       - hyn_sys_dict_type
       - hyn_sys_dict_item

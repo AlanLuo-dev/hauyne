@@ -8,9 +8,11 @@
 2. 在同一会话选中目标库，执行 [SQL/upgrade_admin_logic_delete.sql](../SQL/upgrade_admin_logic_delete.sql)。遇错停止并检查，MySQL 的 DDL 会隐式提交。脚本可在修正问题后重复执行。**不要在已有库上重新导入全量初始化脚本。**
 3. 对照备份核查三张归档表的行数和历史登录时间。旧表未保存的 `is_builtin` 用业务默认值 `0` 补齐，图标、User-Agent、缺失的删除审计信息保留 `NULL`。旧登录记录的 `created_time` 用作 `login_time`。旧数据无法还原的属性应在业务恢复前核实。
 4. 部署新 Starter 及依赖服务。滚动更新时，等所有依赖旧版多语句的实例退出后再移除其数据源中的 `allowMultiQueries=true`，重建连接池。仓库内三个服务的开发配置已移除该参数。
-5. admin 开发配置会在启动时检查下列三组表。启动校验只读 JDBC 元数据，缺表、主键不匹配、缺字段、列不兼容或审计列异常都会阻止启动。
+5. 启动 admin 前，确认配置中心已加载更新后的 `service-admin-dev.yml`。若旧库已经同时存在 `created_time` 和 `login_time`，升级脚本会保留两列。请先备份并核对历史时间，迁移仍需保留的数据，再移除多余列并对齐 `login_time` 的默认值。严格校验会报告这些差异。
 
-新开发库直接使用 [SQL/hauyne_admin_dev.sql](../SQL/hauyne_admin_dev.sql)。新增归档业务表时，与业务表一起维护对应的建表和迁移脚本。归档表保留原主键，去掉业务唯一索引，补充删除审计列。配置中的表名填写原业务表名。
+## 开发环境启动校验
+
+新开发库直接使用 [SQL/hauyne_admin_dev.sql](../SQL/hauyne_admin_dev.sql)。[admin 开发配置](../hauyne-service-module/hauyne-service-config/src/main/resources/dev/service-admin-dev.yml) 已开启严格校验。Spring 在启动时只读检查以下三对表，遇到第一对不符合要求的表时终止启动。校验器不会自动改表或迁移数据。
 
 ```yaml
 hauyne:
@@ -18,13 +20,33 @@ hauyne:
     deleted-table-name-prefix: "_deleted_"
     deleted-by-column-name: "deleted_by"
     deleted-time-column-name: "deleted_time"
+    strict-schema-validation: true
     validate-tables:
       - hyn_sys_dict_type
       - hyn_sys_dict_item
       - hyn_sys_login_history
 ```
 
-其他服务默认不校验表。校验列表仅控制启动检查。业务实体必须有单一主键，完整映射需要归档的列，且不能同时使用 MyBatis-Plus 的 `@TableLogic`。不支持复合主键、依赖数据库计算生成的写入列或跨数据源搬迁。
+| 校验项目 | 规则 |
+| --- | --- |
+| 范围 | `validate-tables` 填原表名。列表为空时跳过，不影响删除 API。新增归档业务表时将原表加入列表 |
+| 两种模式共有 | 两表都必须存在，单列主键同名。原表不能占用审计列名。归档表须有删除人（`BIGINT`）和删除时间（`DATETIME` 或 `TIMESTAMP`） |
+| 兼容模式（Starter 默认） | 检查归档表能否接收原表各列，允许更大的容量、更宽松的可空性，以及可以省略赋值的额外列 |
+| 严格模式（admin dev） | 除两列删除审计字段外，两表列名集合必须相同，忽略列名大小写。比较类型、长度、精度、小数位数、可空性和默认值，拒绝计算生成列 |
+| MySQL 严格模式 | 从 `information_schema.COLUMNS` 读取完整类型（包括 `UNSIGNED`、枚举成员和时间精度）、字符集、排序规则及 `ON UPDATE` 等属性 |
+| 允许的差异 | 列顺序、注释、主键自增属性和业务索引。归档表按原值保存主键，通常去掉业务唯一索引 |
+
+例如只在业务表把 `nickname` 改名为 `display_name`，启动异常会同时指出新旧两列。
+
+```text
+逻辑删除表结构不一致，业务表 example_user，归档表 _deleted_example_user
+ - 归档表缺少字段 display_name
+ - 归档表多出字段 nickname
+```
+
+修改字段时，在同一次变更中更新两张表的建表脚本、升级脚本和实体映射。缩短字段、改为非空或删除字段前，先核对历史归档数据，避免恢复失败或丢失历史值。变更数据库后重新启动服务触发校验。
+
+启动校验只比较两张数据库表。归档和恢复 SQL 的列清单来自 MyBatis-Plus 实体映射。如果两表都新增了字段，实体却漏掉了它，校验仍会通过，归档时该字段的值可能丢失。业务实体必须有单一主键，完整映射需要归档的列，且不能同时使用 MyBatis-Plus 的 `@TableLogic`。不支持复合主键、依赖数据库计算生成的写入列或跨数据源搬迁。
 
 ## Service API
 
@@ -84,7 +106,7 @@ int removed = loginHistoryService.logicDelete(filter);
 mvn -pl :hauyne-mybatis-plus-spring-boot-starter -am test
 ```
 
-可选的真实 MySQL 测试只连接本机的独立 `hauyne_test` 库。先在空测试库导入初始化脚本，或导入旧版后执行升级脚本。设置环境变量 `HAUYNE_TEST_MYSQL_PORT`、`HAUYNE_TEST_MYSQL_USER`、`HAUYNE_TEST_MYSQL_PASSWORD` 后运行下方命令。测试会创建并清理两张测试表，admin 的业务样例写入使用回滚事务。连接关闭多语句，开启服务端预编译，并关闭不支持语句的客户端模拟回退。
+可选的真实 MySQL 测试只连接本机的独立 `hauyne_test` 库。先在空测试库导入初始化脚本，或导入旧版后执行升级脚本。设置环境变量 `HAUYNE_TEST_MYSQL_PORT`、`HAUYNE_TEST_MYSQL_USER`、`HAUYNE_TEST_MYSQL_PASSWORD` 后运行下方命令。测试会创建并清理两对测试表，admin 的业务样例写入使用回滚事务。连接关闭多语句，开启服务端预编译，并关闭不支持语句的客户端模拟回退。
 
 ```shell
 mvn -pl :hauyne-service-admin -am "-DskipTests=false" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dtest=ArchiveSchemaValidatorTest,LogicDeleteIntegrationTest,DictTypeSqlTest,DictTypeDeletionTest,AdminArchiveMySqlTest" test

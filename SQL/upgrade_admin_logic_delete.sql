@@ -46,6 +46,7 @@ EXECUTE archive_stmt;
 DEALLOCATE PREPARE archive_stmt;
 
 -- 旧版登录记录使用 created_time 保存登录时间。如果两列已经并存，保留两列及已有的 login_time。
+-- 此时严格校验会报告多出的 created_time。请先备份并核对历史数据，迁移后再人工移除旧列。
 SELECT COUNT(*) = 2 INTO @archive_both_times
 FROM information_schema.columns
 WHERE table_schema = DATABASE() AND table_name = '_deleted_hyn_sys_login_history'
