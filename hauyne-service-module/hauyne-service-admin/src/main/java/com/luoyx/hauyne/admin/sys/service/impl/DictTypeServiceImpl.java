@@ -156,7 +156,7 @@ public class DictTypeServiceImpl extends BaseServiceImpl<DictTypeMapper, DictTyp
         }
         String referencedType = dictItemMapper.findReferencedTypeName(targetIds);
         if (referencedType != null) {
-            throw new ValidateException("字典类型“" + referencedType + "”有字典值，需要删除字典值才能删除字典类型");
+            throw new ValidateException("字典类型“" + referencedType + "”有字典选项，需要删除字典选项才能删除字典类型");
         }
         if (logicDeleteByBatchIds(targetIds) != targetIds.size()) {
             throw new ValidateException("字典类型删除数量不一致，请刷新后重试");

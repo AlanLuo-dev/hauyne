@@ -52,10 +52,10 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     private final AsyncTaskExecutor taskExecutor;
 
     /**
-     * 新增字典值
+     * 新增字典选项
      *
-     * @param dictItemCreateDTO 新增字典值表单参数
-     * @return 新增后的字典值对象
+     * @param dictItemCreateDTO 新增字典选项表单参数
+     * @return 新增后的字典选项对象
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -120,7 +120,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
 
 
     /**
-     * 检查 新增字典表单参数
+     * 检查 新增字典选项表单参数
      *
      * @param addFormVO 新增表单参数
      */
@@ -142,7 +142,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     }
 
     /**
-     * 检查 编辑字典表单参数
+     * 检查 编辑字典选项表单参数
      *
      * @param editFormVO
      */
@@ -167,14 +167,14 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     }
 
     private void requireDictType(Long dictTypeId) {
-        // 与删除时的 FOR UPDATE 互斥，在字典值完成写入前保留父记录。
+        // 与删除时的 FOR UPDATE 互斥，在字典选项完成写入前保留父记录。
         if (dictTypeMapper.selectIdForShare(dictTypeId) == null) {
             throw new ValidateException("字典类型不存在");
         }
     }
 
     /**
-     * 启用某个字典
+     * 启用某个字典选项
      *
      * @param id 主键id
      */
@@ -182,16 +182,16 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     public void enable(Long id) {
         DictItem dictItem = getById(id);
         if (null == dictItem) {
-            throw new ResourceNotFoundException("该字典值不存在");
+            throw new ResourceNotFoundException("该字典选项不存在");
         }
         if (EnableStatusEnum.ENABLE.getBoolValue().equals(dictItem.getEnabled())) {
-            throw new ValidateException("该字典值已启用，请勿重复操作");
+            throw new ValidateException("该字典选项已启用，请勿重复操作");
         }
         baseMapper.updateStatus(id, EnableStatusEnum.ENABLE);
     }
 
     /**
-     * 禁用某个字典
+     * 禁用某个字典选项
      *
      * @param id 主键id
      */
@@ -199,10 +199,10 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     public void disable(Long id) {
         DictItem dictItem = getById(id);
         if (null == dictItem) {
-            throw new ResourceNotFoundException("该字典值不存在");
+            throw new ResourceNotFoundException("该字典选项不存在");
         }
         if (EnableStatusEnum.DISABLE.getBoolValue().equals(dictItem.getEnabled())) {
-            throw new ValidateException("该字典值已禁用，请勿重复操作");
+            throw new ValidateException("该字典选项已禁用，请勿重复操作");
         }
         baseMapper.updateStatus(id, EnableStatusEnum.DISABLE);
     }
@@ -277,7 +277,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
 
         // dictItemIds 必须是 dictTypeId中所有字典选项的id.(也就是必须全量传递， 后台执行全量重新设置排序)
         if (dictItemMap.size() != reorderedDictItemIds.size()) {
-            throw new ValidateException("拖拽排序必须全量传递字典值id");
+            throw new ValidateException("拖拽排序必须全量传递字典选项id");
         }
         List<DictItem> dictItems = new ArrayList<>();
         for (int i = 0; i < reorderedDictItemIds.size(); i++) {
@@ -285,7 +285,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
 
             // dictItemIds 必须是存在的数据
             if (!dictItemMap.containsKey(tempDictItemId)) {
-                throw new ResourceNotFoundException("字典值不存在");
+                throw new ResourceNotFoundException("字典选项不存在");
             }
             DictItem dictItem = new DictItem();
             dictItem.setId(tempDictItemId);

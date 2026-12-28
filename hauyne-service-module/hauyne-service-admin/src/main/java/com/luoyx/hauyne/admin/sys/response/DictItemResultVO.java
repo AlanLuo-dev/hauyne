@@ -25,10 +25,10 @@ public class DictItemResultVO {
     @Schema(description = "Id")
     private Long id;
 
-    @Schema(description = "字典值编码")
+    @Schema(description = "字典选项编码")
     private String dictItemCode;
 
-    @Schema(description = "字典值名称")
+    @Schema(description = "字典选项名称")
     private String dictItemName;
 
     @Schema(description = "排序")

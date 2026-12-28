@@ -83,34 +83,34 @@ public class DictItemController {
     }
 
     /**
-     * 校验【字典值编码】是否已被占用（表单输入框onblur事件触发）
+     * 校验【字典选项编码】是否已被占用（表单输入框onblur事件触发）
      *
      * @param query
      * @return
      */
-    @Operation(summary = "校验【字典值编码】是否已被占用（表单输入框onblur事件触发）")
+    @Operation(summary = "校验【字典选项编码】是否已被占用（表单输入框onblur事件触发）")
     @GetMapping(value = "/check-dict-item-code-unique")
     public Availability checkDictItemCodeUnique(@ParameterObject DictItemCodeUniqueCheckQuery query) {
         return new Availability(dictItemService.checkDictItemCodeUnique(query));
     }
 
     /**
-     * 校验输入的【字典值名称】是否已被占用
+     * 校验输入的【字典选项名称】是否已被占用
      *
      * @param query
      * @return
      */
-    @Operation(summary = "校验输入的【字典值名称】是否已被占用")
+    @Operation(summary = "校验输入的【字典选项名称】是否已被占用")
     @GetMapping(value = "/check-dict-item-name-unique")
     public Availability checkDictItemNameUnique(@ParameterObject DictItemNameUniqueCheckQuery query) {
         return new Availability(dictItemService.checkDictItemNameUnique(query));
     }
 
     /**
-     * 新增字典
+     * 新增字典选项
      *
      * @param dictItemCreateDTO 表单参数
-     * @return 新增后的字典对象
+     * @return 新增后的字典选项对象
      */
     @Operation(summary = "创建数据字典选项")
     @PreAuthorize("hasAuthority('sys-dict-item:add')")
@@ -121,7 +121,7 @@ public class DictItemController {
     }
 
     /**
-     * 编辑字典
+     * 编辑字典选项
      *
      * @param editFormVO 表单参数
      * @return
@@ -142,16 +142,16 @@ public class DictItemController {
     @PreAuthorize("hasAuthority('sys-dict-item:delete')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "{ids}")
-    public void batchDelete(@Parameter(description = "字典值id列表【多个id以逗号分隔】") @PathVariable(value = "ids") List<Long> ids) {
+    public void batchDelete(@Parameter(description = "字典选项id列表【多个id以逗号分隔】") @PathVariable(value = "ids") List<Long> ids) {
         dictItemService.removeByIds(ids);
     }
 
     /**
-     * 启用某个字典
+     * 启用某个字典选项
      *
      * @param id
      */
-    @Operation(summary = "启用某个字典")
+    @Operation(summary = "启用某个字典选项")
     @PreAuthorize("hasAuthority('sys-dict-item:toggle-status')")
     @PatchMapping(value = "/{id}/enabled")
     public void enable(@Parameter(description = "字典选项id") @NotNull @PathVariable(value = "id") Long id) {
@@ -159,11 +159,11 @@ public class DictItemController {
     }
 
     /**
-     * 禁用某个字典
+     * 禁用某个字典选项
      *
      * @param id
      */
-    @Operation(summary = "禁用某个字典")
+    @Operation(summary = "禁用某个字典选项")
     @PreAuthorize("hasAuthority('sys-dict-item:toggle-status')")
     @PatchMapping(value = "/{id}/disabled")
     public void disable(@Parameter(description = "字典选项id") @NotNull @PathVariable(value = "id") Long id) {
@@ -171,19 +171,19 @@ public class DictItemController {
     }
 
     /**
-     * 重新设置字典值的排序
+     * 重新设置字典选项的排序
      *
      * @param dictTypeId
      * @param reorderedDictItemIds
      */
-    @Operation(summary = "重新设置字典值的排序")
+    @Operation(summary = "重新设置字典选项的排序")
     @PreAuthorize("hasAuthority('sys-dict-item:reorder')")
     @PatchMapping(value = "/{dict-type-id}/reorder")
     public void reorder(@Validated @Parameter(description = "字典类型id") @PathVariable(value = "dict-type-id") Long dictTypeId,
                         @Parameter(description = "重新排序的字典选项id列表")
-                        @NotNull(message = "字典值id列表不能为空")
-                        @NotEmpty(message = "字典值id列表不能为空数组")
-                        @RequestBody List<@NotNull(message = "字典值id列表不能包含空元素") Long> reorderedDictItemIds
+                        @NotNull(message = "字典选项id列表不能为空")
+                        @NotEmpty(message = "字典选项id列表不能为空数组")
+                        @RequestBody List<@NotNull(message = "字典选项id列表不能包含空元素") Long> reorderedDictItemIds
     ) {
         dictItemService.reorder(dictTypeId, reorderedDictItemIds);
     }

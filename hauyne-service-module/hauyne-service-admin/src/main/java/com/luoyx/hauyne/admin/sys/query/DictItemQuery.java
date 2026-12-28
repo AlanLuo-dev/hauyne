@@ -23,10 +23,10 @@ public class DictItemQuery {
     @NotNull(message = "字典类型Id不能为空")
     private Long dictTypeId;
 
-    @Schema(description = "字典值")
+    @Schema(description = "字典选项编码")
     private String dictItemCode;
 
-    @Schema(description = "字典名称")
+    @Schema(description = "字典选项名称")
     private String dictItemName;
 
     @Schema(description = "启用状态【true=启用，false=禁用】")

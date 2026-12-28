@@ -16,15 +16,15 @@ public class DictDropdownVO {
     @Schema(description = "字典类型编码")
     private String dictTypeCode;
 
-    @Schema(description = "字典列表")
+    @Schema(description = "字典选项列表")
     private List<OptionVO> options;
 
     @Data
     public static class OptionVO {
-        @Schema(description = "字典编码")
+        @Schema(description = "字典选项编码")
         private String value;
 
-        @Schema(description = "字典名称")
+        @Schema(description = "字典选项名称")
         private String label;
 
         @Schema(description = "图标类型")

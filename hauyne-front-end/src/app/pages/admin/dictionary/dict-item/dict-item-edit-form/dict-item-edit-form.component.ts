@@ -44,11 +44,11 @@ export class DictItemEditFormComponent implements OnInit {
 
 
     /**
-     * 子传父，触发字典值列表刷新
+     * 子传父，触发字典选项列表刷新
      */
     @Output() triggerDictItemListRefreshEmitter: EventEmitter<void> = new EventEmitter<void>();
 
-    // 要编辑的字典值id
+    // 要编辑的字典选项id
     @Input() dictItemId?: number;
     @Input() dictTypeId!: number;
 

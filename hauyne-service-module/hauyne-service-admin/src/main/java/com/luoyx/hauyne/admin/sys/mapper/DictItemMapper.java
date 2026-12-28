@@ -34,7 +34,7 @@ public interface DictItemMapper extends GenericMapper<DictItem> {
     List<DictItemResultVO> selectDictItemByTypeId(DictItemQuery query);
 
     /**
-     * 新增、编辑字典值时，执行该查询以确保同一字典类型下单字典值不重复
+     * 新增、编辑字典选项时，执行该查询以确保同一字典类型下的字典选项编码不重复
      * @param query 条件
      * @return
      */
@@ -48,7 +48,7 @@ public interface DictItemMapper extends GenericMapper<DictItem> {
     }
 
     /**
-     * 新增、编辑时，校验同一类型下的字典名称是否已存在
+     * 新增、编辑时，校验同一类型下的字典选项名称是否已存在
      *
      * @param query 条件
      * @return 记录数
@@ -63,15 +63,15 @@ public interface DictItemMapper extends GenericMapper<DictItem> {
     }
 
     /**
-     * 统计某个字典类型的字典数量
+     * 统计某个字典类型的字典选项数量
      *
      * @param dictTypeId 字典类型id
-     * @return 字典数量
+     * @return 字典选项数量
      */
     int countByDictTypeId(@Param("dictTypeId") Long dictTypeId);
 
     /**
-     * 在删除事务中检查是否已有字典值
+     * 在删除事务中检查是否已有字典选项
      *
      * @param dictTypeIds 字典类型id列表
      * @return 已被引用的一个字典类型名称，无引用时为 null

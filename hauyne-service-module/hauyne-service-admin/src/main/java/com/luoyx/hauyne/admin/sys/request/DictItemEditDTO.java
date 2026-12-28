@@ -7,7 +7,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 /**
- * 修改字典 表单参数VO 类
+ * 修改字典选项 表单参数VO 类
  */
 @Getter
 @Setter

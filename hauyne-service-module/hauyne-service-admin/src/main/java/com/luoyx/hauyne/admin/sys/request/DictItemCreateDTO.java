@@ -12,7 +12,7 @@ import lombok.ToString;
 import org.hibernate.validator.constraints.Length;
 
 /**
- * 新增字典 表单参数VO 类
+ * 新增字典选项 表单参数VO 类
  *
  * @author luoyingxiong
  */

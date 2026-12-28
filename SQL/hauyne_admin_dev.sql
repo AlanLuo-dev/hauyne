@@ -286,13 +286,13 @@ INSERT INTO `hyn_sys_authority` VALUES (44, 5, 1, 1, 3, 'button', 'sys-dict-type
 INSERT INTO `hyn_sys_authority` VALUES (45, 5, 1, 1, 3, 'button', 'sys-dict-type:update', '修改字典类型', 'edit', '', 3, '', 1, '2024-11-22 13:04:02', 1, '2026-09-13 15:21:43');
 INSERT INTO `hyn_sys_authority` VALUES (46, 5, 1, 1, 1, 'button', 'sys-dict-type:delete', '删除字典类型', 'delete', '', 4, '', 1, '2024-11-22 13:06:11', 1, '2026-09-13 15:21:43');
 INSERT INTO `hyn_sys_authority` VALUES (47, 5, 1, 1, 3, 'button', 'sys-dict-type:recycle-bin', '回收站', 'rest', '', 5, '', 1, '2024-11-22 15:59:09', 1, '2026-09-13 15:21:43');
-INSERT INTO `hyn_sys_authority` VALUES (48, 5, 0, 1, 3, 'button', 'sys-dict-item:list', '字典值管理', 'skin', '', 8, '', 1, '2024-11-22 16:00:57', 1, '2026-09-13 15:21:43');
+INSERT INTO `hyn_sys_authority` VALUES (48, 5, 0, 1, 3, 'button', 'sys-dict-item:list', '字典选项管理', 'skin', '', 8, '', 1, '2024-11-22 16:00:57', 1, '2026-09-13 15:21:43');
 INSERT INTO `hyn_sys_authority` VALUES (49, 5, 1, 1, 3, 'button', 'sys-dict-type:toggle-status', '启用/禁用字典类型', 'check-circle', '', 6, '', 1, '2024-11-22 16:09:52', 1, '2026-09-13 15:21:43');
-INSERT INTO `hyn_sys_authority` VALUES (56, 48, 1, 1, 4, 'button', 'sys-dict-item:add', '新增字典值', 'plus', '', 2, '', 1, '2024-11-22 17:03:54', 1, '2026-09-13 15:21:43');
-INSERT INTO `hyn_sys_authority` VALUES (57, 48, 1, 1, 4, 'button', 'sys-dict-item:update', '修改字典值', 'edit', '', 3, '', 1, '2024-11-22 17:05:07', 1, '2026-09-13 15:21:43');
-INSERT INTO `hyn_sys_authority` VALUES (59, 48, 1, 1, 4, 'button', 'sys-dict-item:delete', '删除字典值', 'skin', '', 4, '', 1, '2024-11-22 17:08:11', 1, '2026-09-13 15:21:43');
-INSERT INTO `hyn_sys_authority` VALUES (60, 48, 1, 1, 4, 'button', 'sys-dict-item:toggle-status', '启用/禁用字典值', 'skin', '', 5, '', 1, '2024-11-22 17:08:58', 1, '2026-09-13 15:21:43');
-INSERT INTO `hyn_sys_authority` VALUES (62, 48, 1, 1, 4, 'button', 'sys-dict-item:reorder', '调整字典值排序', 'drag', '', 7, '', 1, '2024-11-22 17:13:02', 1, '2026-09-13 15:21:43');
+INSERT INTO `hyn_sys_authority` VALUES (56, 48, 1, 1, 4, 'button', 'sys-dict-item:add', '新增字典选项', 'plus', '', 2, '', 1, '2024-11-22 17:03:54', 1, '2026-09-13 15:21:43');
+INSERT INTO `hyn_sys_authority` VALUES (57, 48, 1, 1, 4, 'button', 'sys-dict-item:update', '修改字典选项', 'edit', '', 3, '', 1, '2024-11-22 17:05:07', 1, '2026-09-13 15:21:43');
+INSERT INTO `hyn_sys_authority` VALUES (59, 48, 1, 1, 4, 'button', 'sys-dict-item:delete', '删除字典选项', 'skin', '', 4, '', 1, '2024-11-22 17:08:11', 1, '2026-09-13 15:21:43');
+INSERT INTO `hyn_sys_authority` VALUES (60, 48, 1, 1, 4, 'button', 'sys-dict-item:toggle-status', '启用/禁用字典选项', 'skin', '', 5, '', 1, '2024-11-22 17:08:58', 1, '2026-09-13 15:21:43');
+INSERT INTO `hyn_sys_authority` VALUES (62, 48, 1, 1, 4, 'button', 'sys-dict-item:reorder', '调整字典选项排序', 'drag', '', 7, '', 1, '2024-11-22 17:13:02', 1, '2026-09-13 15:21:43');
 INSERT INTO `hyn_sys_authority` VALUES (64, 2, 1, 1, 3, 'button', 'sys-authority:add', '新增权限资源', 'plus', '', 2, '', 1, '2024-11-22 22:47:10', 1, '2026-09-13 15:21:43');
 INSERT INTO `hyn_sys_authority` VALUES (65, 2, 1, 1, 3, 'button', 'sys-authority:update', '修改权限资源', 'edit', '', 3, '', 1, '2024-11-22 22:47:55', 1, '2026-09-13 15:21:43');
 INSERT INTO `hyn_sys_authority` VALUES (66, 2, 1, 1, 3, 'button', 'sys-authority:delete', '删除权限资源', 'delete', '', 4, '', 1, '2024-11-22 22:48:48', 1, '2026-09-13 15:21:43');
@@ -343,7 +343,7 @@ CREATE TABLE `hyn_sys_dict_item`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_dict_type_id_dict_item_code`(`dict_type_id` ASC, `dict_item_code` ASC) USING BTREE,
   UNIQUE INDEX `uk_dict_type_id_dict_item_name`(`dict_type_id` ASC, `dict_item_name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '数据字典值' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '数据字典选项表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of hyn_sys_dict_item
@@ -380,7 +380,7 @@ CREATE TABLE `hyn_sys_dict_type`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_dict_type_code`(`dict_type_code` ASC) USING BTREE,
   UNIQUE INDEX `uk_dict_type_name`(`dict_type_name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 64 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '数据字典类型' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 64 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '数据字典类型表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of hyn_sys_dict_type

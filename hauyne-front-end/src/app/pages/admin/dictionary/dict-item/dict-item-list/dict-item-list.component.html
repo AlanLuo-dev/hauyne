@@ -1,4 +1,4 @@
-<nz-drawer [(nzVisible)]="visibleSidebar" nzPlacement="right" [nzTitle]="'字典值管理【' + dictTypeName + '】'"
+<nz-drawer [(nzVisible)]="visibleSidebar" nzPlacement="right" [nzTitle]="'字典选项管理【' + dictTypeName + '】'"
            (nzOnClose)="hide()"
            [nzMaskClosable]="false"
            [nzWidth]="'65%'"
@@ -16,7 +16,7 @@
                                     *appAuthority="'sys-dict-item:add'"
                             >
                                 <span nz-icon nzType="plus" nzTheme="outline"></span>
-                                创建字典值
+                                创建字典选项
                             </button>
                             <button nz-button nzType="primary" nzDanger nzSize="small"
                                     [disabled]="setOfCheckedId.size == 0" (click)="batchDeleteConfirm()"
@@ -31,7 +31,7 @@
 
                 <div nz-col nzXl="8" nzXXl="6">
                     <nz-form-item class="ant-form-item">
-                        <nz-form-label [nzFor]="'dictItemCode'">字典值编码</nz-form-label>
+                        <nz-form-label [nzFor]="'dictItemCode'">字典选项编码</nz-form-label>
                         <nz-form-control>
                             <input nz-input [attr.id]="'dictItemCode'" [(ngModel)]="dictItemCode" [ngModelOptions]="{standalone: true}" nzSize="small"/>
                         </nz-form-control>
@@ -40,7 +40,7 @@
 
                 <div nz-col nzXl="8" nzXXl="6">
                     <nz-form-item class="ant-form-item">
-                        <nz-form-label [nzFor]="'dictItemName'">字典值名称</nz-form-label>
+                        <nz-form-label [nzFor]="'dictItemName'">字典选项名称</nz-form-label>
                         <nz-form-control>
                             <input nz-input [attr.id]="'dictItemName'" [(ngModel)]="dictItemName" [ngModelOptions]="{standalone: true}" nzSize="small"/>
                         </nz-form-control>
@@ -169,7 +169,7 @@
                                 <button nz-button [nzType]="'primary'" nzSize="small" nzShape="circle" nzDanger
                                         nz-tooltip nzTooltipTitle="删除" nzTooltipPlacement="top"
                                         nz-popconfirm
-                                        [nzPopconfirmTitle]="'你确定要删除字典值【' + data.dictItemName + '】吗？'"
+                                        [nzPopconfirmTitle]="'你确定要删除字典选项【' + data.dictItemName + '】吗？'"
                                         (click)="dictItemIdToDelete = data.id"
                                         [nzBeforeConfirm]="beforeConfirm"
                                         nzPopconfirmPlacement="top" *appAuthority="'sys-dict-item:delete'"

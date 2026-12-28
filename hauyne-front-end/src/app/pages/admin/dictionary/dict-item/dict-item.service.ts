@@ -28,7 +28,7 @@ export class DictItemService extends AdminBaseService<number> {
     /**
      * 改变排序
      * @param dictTypeId 字典类型id
-     * @param dictItemIds 字典值id数组
+     * @param dictItemIds 字典选项id数组
      */
     reorder(dictTypeId: number, dictItemIds: number[]): Observable<any> {
         return this.http.patch<any>( `${this.apiUrl}/${dictTypeId}/reorder`, dictItemIds);
@@ -67,7 +67,7 @@ export class DictItemService extends AdminBaseService<number> {
             )
                 .pipe(
                     map(data =>
-                        data.availability ? null : {msg: `字典值名称"${dictItemName}"已存在`}
+                        data.availability ? null : {msg: `字典选项名称"${dictItemName}"已存在`}
                     ),
                     catchError(() => of(null))
                 );

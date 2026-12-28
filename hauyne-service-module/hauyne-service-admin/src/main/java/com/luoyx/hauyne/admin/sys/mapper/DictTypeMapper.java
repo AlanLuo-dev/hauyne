@@ -24,7 +24,7 @@ public interface DictTypeMapper extends GenericMapper<DictType> {
     /** 在删除事务中锁定父记录并读取内置标记。 */
     List<DictType> selectForDeletion(@Param("ids") List<Long> ids);
 
-    /** 写入字典值前锁定所属类型，防止并发删除。 */
+    /** 写入字典选项前锁定所属类型，防止并发删除。 */
     Long selectIdForShare(@Param("id") Long id);
 
     /**

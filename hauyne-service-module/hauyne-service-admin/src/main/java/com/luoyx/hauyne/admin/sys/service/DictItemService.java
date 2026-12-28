@@ -24,10 +24,10 @@ import java.util.List;
 public interface DictItemService extends BaseService<DictItem> {
 
     /**
-     * 新增字典值
+     * 新增字典选项
      *
-     * @param dictItemCreateDTO 新增字典值表单参数
-     * @return 新增后的字典值对象
+     * @param dictItemCreateDTO 新增字典选项表单参数
+     * @return 新增后的字典选项对象
      */
     DictItem save(DictItemCreateDTO dictItemCreateDTO);
 
@@ -48,28 +48,28 @@ public interface DictItemService extends BaseService<DictItem> {
     List<DictDropdownVO> selectDropdownData(List<String> dictTypeCodes);
 
     /**
-     * 检查 新增字典表单参数
+     * 检查 新增字典选项表单参数
      *
      * @param dictItemCreateDTO
      */
     void checkDictItemAddForm(DictItemCreateDTO dictItemCreateDTO);
 
     /**
-     * 检查 编辑字典表单参数
+     * 检查 编辑字典选项表单参数
      *
      * @param dictItemEditFormVO
      */
     void checkDictItemEditForm(DictItemEditDTO dictItemEditFormVO);
 
     /**
-     * 启用某个字典
+     * 启用某个字典选项
      *
      * @param id 主键id
      */
     void enable(Long id);
 
     /**
-     * 禁用某个字典
+     * 禁用某个字典选项
      *
      * @param id 主键id
      */

@@ -130,7 +130,7 @@ export class DictTypeListComponent implements OnInit, AfterViewInit, OnDestroy {
 
     formDialogDisplay: boolean = false;
 
-    // 是否显示字典值列表弹窗
+    // 是否显示字典选项列表弹窗
     dictItemListDialogDisplay: boolean = false;
     selectedDictTypeName: string = "";
 
@@ -299,7 +299,7 @@ export class DictTypeListComponent implements OnInit, AfterViewInit, OnDestroy {
     showDeleteConfirm(): void {
         const modalRef = this.modal.confirm({
             nzTitle: '你确定要删除选中的字典类型吗？',
-            nzContent: '<b style="color: red;">有字典值的字典类型，需要先删除字典值才能删除</b>',
+            nzContent: '<b style="color: red;">有字典选项的字典类型，需要先删除字典选项才能删除</b>',
             nzOkDanger: true,
             nzOnOk: () =>
                 new Promise<void>((resolve, reject) => {

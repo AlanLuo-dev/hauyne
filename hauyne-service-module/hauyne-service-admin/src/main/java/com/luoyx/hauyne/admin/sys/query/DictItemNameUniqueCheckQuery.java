@@ -10,7 +10,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 /**
- * 校验同一个字典类型下，字典标签的唯一性 查询参数Query类
+ * 校验同一个字典类型下，字典选项名称的唯一性 查询参数Query类
  */
 @Getter
 @Setter
@@ -20,9 +20,9 @@ import lombok.ToString;
 public class DictItemNameUniqueCheckQuery {
 
     /**
-     * 排除的字典值id（编辑字典值编码的场景）
+     * 排除的字典选项id（编辑字典选项名称的场景）
      */
-    @Schema(description = "排除的字典值id（编辑字典值编码的场景）")
+    @Schema(description = "排除的字典选项id（编辑字典选项名称的场景）")
     private Long excludeDictItemId;
 
     /**
@@ -33,9 +33,9 @@ public class DictItemNameUniqueCheckQuery {
     private Long dictTypeId;
 
     /**
-     * 字典值名称
+     * 字典选项名称
      */
-    @Schema(description = "字典值名称", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "字典值名称不能为空")
+    @Schema(description = "字典选项名称", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "字典选项名称不能为空")
     private String dictItemName;
 }

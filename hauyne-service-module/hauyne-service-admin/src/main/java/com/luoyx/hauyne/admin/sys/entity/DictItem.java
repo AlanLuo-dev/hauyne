@@ -29,12 +29,12 @@ public class DictItem extends BaseEntity<DictItem> {
     private Long dictTypeId;
 
     /**
-     * 字典值
+     * 字典选项编码
      */
     private String dictItemCode;
 
     /**
-     * 字典名称
+     * 字典选项名称
      */
     private String dictItemName;
 

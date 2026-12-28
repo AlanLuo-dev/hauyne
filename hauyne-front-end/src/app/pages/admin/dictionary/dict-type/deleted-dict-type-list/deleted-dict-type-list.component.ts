@@ -81,7 +81,7 @@ export interface DeletedDictType {
 })
 export class DeletedDictTypeListComponent implements OnInit {
 
-    // 是否显示字典值列表
+    // 是否显示字典选项列表
     @Input() visibleTrash: boolean = false;
     @Output() visibleTrashChange: EventEmitter<boolean> = new EventEmitter<boolean>();
 

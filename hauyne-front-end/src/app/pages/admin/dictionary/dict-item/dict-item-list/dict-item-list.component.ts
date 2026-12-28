@@ -91,7 +91,7 @@ export class DictItemListComponent implements OnInit, OnDestroy {
 
     /* ------------------------------ 父级组件传入的参数 START ---------------------------------- */
 
-    // 是否显示字典值列表
+    // 是否显示字典选项列表
     @Input() visibleSidebar: boolean = false;
     @Output() visibleSidebarChange: EventEmitter<boolean> = new EventEmitter<boolean>();
 
@@ -156,12 +156,12 @@ export class DictItemListComponent implements OnInit, OnDestroy {
 
     /*复选框逻辑 end*/
 
-    // ~ 字典值表单相关 START ------------------------------------------------------
+    // ~ 字典选项表单相关 START ------------------------------------------------------
 
     formDialogDisplay: boolean = false;
     dictItemId?: number;
 
-    // ~ 字典值表单相关 END ------------------------------------------------------
+    // ~ 字典选项表单相关 END ------------------------------------------------------
     cancelButtonDisabled: boolean = false;
     showTooltip: boolean = false;
 
@@ -180,8 +180,8 @@ export class DictItemListComponent implements OnInit, OnDestroy {
         this.cols = [
             {field: 'reorderRow', header: '', reorderRow: true, width: '1%'},
             {field: 'id', header: 'Id', isDataKey: true, width: '1%'},
-            {field: 'dictItemCode', header: '字典值编码',  width: '16%'},
-            {field: 'dictItemName', header: '字典值名称',  width: '16%'},
+            {field: 'dictItemCode', header: '字典选项编码',  width: '16%'},
+            {field: 'dictItemName', header: '字典选项名称',  width: '16%'},
             {field: 'sort', header: '排序', sortable: true, width: '10%'},
             {field: 'enabled', header: '启用状态', width: '10%'},
             {field: 'builtin', header: '是否系统内置', width: '10%'},
@@ -342,7 +342,7 @@ export class DictItemListComponent implements OnInit, OnDestroy {
      */
     batchDeleteConfirm(): void {
         const modalRef = this.modal.confirm({
-            nzTitle: '你确定要删除选中的字典值吗？',
+            nzTitle: '你确定要删除选中的字典选项吗？',
             nzOkDanger: true,
             nzOnOk: () =>
                 new Promise<void>((resolve, reject) => {

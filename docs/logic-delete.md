@@ -1,6 +1,6 @@
 # 归档删除和回收站
 
-`hauyne-mybatis-plus-spring-boot-starter` 将删除前的实体快照保存在独立归档表。业务通过 `BaseService` 显式调用。MyBatis-Plus 的 `removeByIds`、`deleteById` 等原生方法保持原有行为。admin 现有字典类型、登录历史使用归档删除。字典项原有删除接口仍按原业务规则执行。
+`hauyne-mybatis-plus-spring-boot-starter` 将删除前的实体快照保存在独立归档表。业务通过 `BaseService` 显式调用。MyBatis-Plus 的 `removeByIds`、`deleteById` 等原生方法保持原有行为。admin 现有字典类型、登录历史使用归档删除。字典选项原有删除接口仍按原业务规则执行。
 
 ## 升级已有 admin 库
 
@@ -73,7 +73,7 @@ var history = loginHistoryService.pageDeleted(page,
 int restored = loginHistoryService.restoreById(101L);
 ```
 
-回收站查询使用 `LambdaQueryWrapper<T>` 的筛选和排序，默认按主键倒序。分页只读取 `PageQuery` 的页码和大小。返回值中的 `entity` 按实体的查询映射填充，`deletedBy` 与 `deletedTime` 独立存放。业务层应检查访问权限、关联关系和恢复时的业务约束，特别是恢复字典项之前要确保父字典仍然存在。Starter 不提供对外的恢复或永久删除 HTTP 接口。
+回收站查询使用 `LambdaQueryWrapper<T>` 的筛选和排序，默认按主键倒序。分页只读取 `PageQuery` 的页码和大小。返回值中的 `entity` 按实体的查询映射填充，`deletedBy` 与 `deletedTime` 独立存放。业务层应检查访问权限、关联关系和恢复时的业务约束，特别是恢复字典选项之前要确保所属字典类型仍然存在。Starter 不提供对外的恢复或永久删除 HTTP 接口。
 
 ```java
 var filter = new LambdaLogicDeleteWrapper<LoginHistory>()
@@ -83,7 +83,7 @@ int removed = loginHistoryService.logicDelete(filter);
 ```
 
 - 空 Wrapper、全部条件被跳过、空嵌套条件、原生 SQL 谓词、分组、排序和尾部 SQL 都会被拒绝。旧 Wrapper 的 `select` 已移除。合法条件仍可能命中很多记录，批量清理时请按索引范围分段。
-- 单主键不能为空。通用批量方法对空集合或 `null` 集合返回 0，拒绝包含 `null` 元素的集合，去重并跳过未命中的主键。字典类型的业务方法 `deleteByIds` 更严格，要求整批存在、非内置且无字典项引用。
+- 单主键不能为空。通用批量方法对空集合或 `null` 集合返回 0，拒绝包含 `null` 元素的集合，去重并跳过未命中的主键。字典类型的业务方法 `deleteByIds` 更严格，要求整批存在、非内置且无字典选项引用。
 - 删除人取自 `UserContextHolder`，没有用户上下文时为 `0`。同一次删除复用同一组审计值。
 
 ## 一致性和事务边界
