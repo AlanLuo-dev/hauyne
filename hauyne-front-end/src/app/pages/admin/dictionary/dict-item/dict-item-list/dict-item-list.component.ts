@@ -4,6 +4,7 @@ import {NzMessageService} from "ng-zorro-antd/message";
 import {NzDrawerComponent, NzDrawerContentDirective} from "ng-zorro-antd/drawer";
 import {
     NzCellAlignDirective,
+    NzCellFixedDirective,
     NzTableCellDirective,
     NzTableComponent,
     NzTableQueryParams,
@@ -22,8 +23,6 @@ import {NzPopconfirmDirective} from "ng-zorro-antd/popconfirm";
 import {NzSwitchComponent} from "ng-zorro-antd/switch";
 import {NzTooltipDirective} from "ng-zorro-antd/tooltip";
 import {FormsModule} from "@angular/forms";
-import {NzColDirective, NzRowDirective} from "ng-zorro-antd/grid";
-import {NzFormDirective, NzFormLabelComponent} from "ng-zorro-antd/form";
 import {NzInputDirective} from "ng-zorro-antd/input";
 import {NzRadioComponent, NzRadioGroupComponent} from "ng-zorro-antd/radio";
 import {NzModalService} from "ng-zorro-antd/modal";
@@ -56,6 +55,7 @@ export interface DictItem extends AuditInfo {
     imports: [
         NzDrawerComponent,
         NzTableComponent,
+        NzCellFixedDirective,
         NzTableCellDirective,
         NzThAddOnComponent,
         NzThMeasureDirective,
@@ -71,13 +71,9 @@ export interface DictItem extends AuditInfo {
         NzTooltipDirective,
         FormsModule,
         NzDrawerContentDirective,
-        NzColDirective,
-        NzFormDirective,
-        NzFormLabelComponent,
         NzInputDirective,
         NzRadioComponent,
         NzRadioGroupComponent,
-        NzRowDirective,
         DictItemEditFormComponent,
         CdkDropList,
         CdkDrag,
@@ -99,9 +95,6 @@ export class DictItemListComponent implements OnInit, OnDestroy {
     @Input() dictTypeName!: string;
 
     /* ------------------------------ 父级组件传入的参数 END ---------------------------------- */
-
-    // 列定义
-    cols: any[] = [];
 
     // 列表数据
     listOfDictItemForDictTypeId: DictItem[] = [];
@@ -174,24 +167,6 @@ export class DictItemListComponent implements OnInit, OnDestroy {
         this.enabledOption = [
             {name: '启用', code: 1},
             {name: '禁用', code: 0}
-        ];
-
-
-        this.cols = [
-            {field: 'reorderRow', header: '', reorderRow: true, width: '1%'},
-            {field: 'id', header: 'Id', isDataKey: true, width: '1%'},
-            {field: 'dictItemCode', header: '字典选项编码',  width: '16%'},
-            {field: 'dictItemName', header: '字典选项名称',  width: '16%'},
-            {field: 'sort', header: '排序', sortable: true, width: '10%'},
-            {field: 'enabled', header: '启用状态', width: '10%'},
-            {field: 'builtin', header: '是否系统内置', width: '10%'},
-            {field: 'icon', header: '图标', width: '10%'},
-            {field: 'remark', header: '备注', width: '30%'},
-            {field: 'createdByFullName', header: '创建人', width: '5%'},
-            {field: 'createdTime', header: '创建时间', sortable: true, width: '10%'},
-            {field: 'lastModifiedByFullName', header: '修改人', width: '5%'},
-            {field: 'lastUpdatedTime', header: '修改时间', sortable: true, width: '10%'},
-            {field: 'operation', header: '操作', width: '5%'}
         ];
     }
 

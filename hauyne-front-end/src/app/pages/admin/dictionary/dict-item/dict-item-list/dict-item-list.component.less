@@ -1,49 +1,76 @@
-.dict-item-list-search-form {
-    padding: 24px;
-    background: #fbfbfb;
-    border: 1px solid #d9d9d9;
+.filter-panel {
+    container-type: inline-size;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #fafafa;
+    border: 1px solid #e9e9e9;
     border-radius: 6px;
 }
 
+.filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    gap: 12px 20px;
+    align-items: center;
+}
+
+.filter-field,
+.search-actions,
+.table-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.filter-field input {
+    min-width: 0;
+}
+
+.search-actions {
+    justify-self: end;
+}
+
+.table-toolbar {
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+
+    &:empty {
+        display: none;
+    }
+}
+
+@container (max-width: 800px) {
+    .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 440px) {
+    .filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .search-result-list {
-    margin-top: 16px;
     border: 1px dashed #e9e9e9;
     border-radius: 6px;
     background-color: #fafafa;
     min-height: 200px;
     text-align: center;
+
+    th,
+    td[nzRight] {
+        white-space: nowrap;
+    }
+
+    td {
+        overflow-wrap: anywhere;
+    }
 }
 
-[nz-form-label] {
-    overflow: visible;
-}
-
-button {
+td button {
     margin-right: 8px;
-}
-
-.search-area {
-    text-align: right;
-}
-
-.ant-form-item {
-    flex: none;
-    flex-wrap: nowrap;
-    margin-right: 16px;
-    margin-bottom: 0;
-    text-align: right;
-    height: 32px;
-}
-
-::ng-deep .dict-item-list-search-form .ant-form-item-label > label {
-
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    height: 24px;
-    color: rgba(0, 0, 0, 0.85);
-    font-size: 14px;
 }
 
 .material-symbols-outlined {
