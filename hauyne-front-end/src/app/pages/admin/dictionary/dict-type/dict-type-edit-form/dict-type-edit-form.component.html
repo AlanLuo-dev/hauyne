@@ -48,17 +48,6 @@
             </nz-form-item>
 
             <nz-form-item>
-                <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired nzFor="enabled">启用状态</nz-form-label>
-                <nz-form-control [nzSm]="14" [nzXs]="24" nzHasFeedback nzValidatingTip="验证中...">
-                    <nz-switch id="enabled" formControlName="enabled" nzSize="small"
-                               nz-tooltip [nzTooltipTitle]="enabled.getRawValue() ? '已启用' : '已禁用'" nzTooltipPlacement="top"
-                               [nzControl]="true" (click)="statusChange()"
-                    >
-                    </nz-switch>
-                </nz-form-control>
-            </nz-form-item>
-
-            <nz-form-item>
                 <nz-form-label [nzSm]="6" [nzXs]="24" nzFor="iconType">图标类型</nz-form-label>
                 <nz-form-control [nzSm]="14" [nzXs]="24" nzHasFeedback >
                     <nz-select id="iconType" formControlName="iconType" nzPlaceHolder="选择图标类型"
@@ -84,6 +73,9 @@
                     </ng-template>
                 </nz-form-control>
             </nz-form-item>
+            @if (!dictTypeId) {
+                <p class="ant-typography-secondary">新建的字典类型将自动启用。</p>
+            }
         </form>
     </ng-container>
 </nz-modal>

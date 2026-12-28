@@ -1,5 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {DictTypeService} from "../dict-type.service";
 import {filter, map, startWith, Subject, take, tap} from "rxjs";
 import {switchMap} from "rxjs/operators";
@@ -8,8 +8,6 @@ import {NzModalComponent, NzModalContentDirective} from "ng-zorro-antd/modal";
 import {NzFormControlComponent, NzFormDirective, NzFormItemComponent, NzFormLabelComponent} from "ng-zorro-antd/form";
 import {NzColDirective, NzRowDirective} from "ng-zorro-antd/grid";
 import {NzInputDirective} from "ng-zorro-antd/input";
-import {NzSwitchComponent} from "ng-zorro-antd/switch";
-import {NzTooltipDirective} from "ng-zorro-antd/tooltip";
 import {NzOptionComponent, NzSelectComponent} from "ng-zorro-antd/select";
 
 @Component({
@@ -25,9 +23,6 @@ import {NzOptionComponent, NzSelectComponent} from "ng-zorro-antd/select";
         NzColDirective,
         NzInputDirective,
         NzRowDirective,
-        NzSwitchComponent,
-        NzTooltipDirective,
-        FormsModule,
         NzSelectComponent,
         NzOptionComponent
     ],
@@ -93,7 +88,6 @@ export class DictTypeEditFormComponent implements OnInit {
                 validators: [Validators.required],
                 updateOn: 'blur'
             }],
-            enabled: [true],
             iconType: [null],
             description: ['', {validators: Validators.maxLength(50), updateOn: 'change'}]
         });
@@ -110,7 +104,6 @@ export class DictTypeEditFormComponent implements OnInit {
                 };
                 this.dictTypeForm.patchValue(formData);
                 this.dictTypeForm.addControl('id', new FormControl(data.id, Validators.required));
-                this.dictTypeForm.addControl('enabled', new FormControl(data.enabled, Validators.required));
                 this.dictTypeCode.addAsyncValidators(this.dictTypeService.dictTypeCodeAsyncValidator(id));
                 this.dictTypeName.addAsyncValidators(this.dictTypeService.dictTypeNameAsyncValidator(id));
             });
@@ -186,14 +179,6 @@ export class DictTypeEditFormComponent implements OnInit {
         this.formDialogDisplayChange.emit(false);
     }
 
-    statusChange() {
-        this.enabled.setValue(!this.enabled.value);
-    }
-
-    // enabledChange(event) {
-    //     this.enabledFormControl.patchValue(event.checked);
-    // }
-
     /* ----------------------------------- 获取响应式表单中的字段 Start ----------------------------------------------- */
 
     get id(): FormControl {
@@ -206,10 +191,6 @@ export class DictTypeEditFormComponent implements OnInit {
 
     get dictTypeName(): FormControl {
         return this.dictTypeForm.get('dictTypeName') as FormControl;
-    }
-
-    get enabled(): FormControl {
-        return this.dictTypeForm.get('enabled') as FormControl;
     }
 
     get iconType(): FormControl {

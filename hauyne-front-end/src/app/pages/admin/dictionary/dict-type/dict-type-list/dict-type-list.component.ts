@@ -4,7 +4,8 @@ import {
     Component,
     ElementRef,
     OnDestroy,
-    OnInit,
+    computed,
+    inject,
     ViewChild
 } from '@angular/core';
 import {DictTypeService} from "../dict-type.service";
@@ -31,6 +32,9 @@ import {
 import {NzTooltipDirective} from "ng-zorro-antd/tooltip";
 import {DictTypeQuery} from "../dict-type-query";
 import {AuditInfo} from "../../../../../common/audit-info";
+import {Store} from "@ngrx/store";
+import {selectAuthorities} from "../../../../../store/auth/auth.selector";
+import {NzTagComponent} from "ng-zorro-antd/tag";
 import {NzSwitchComponent} from "ng-zorro-antd/switch";
 import {NzRadioComponent, NzRadioGroupComponent} from "ng-zorro-antd/radio";
 import {NzModalService} from "ng-zorro-antd/modal";
@@ -77,6 +81,7 @@ export interface DictType extends AuditInfo {
         NzTooltipDirective,
         NzTrDirective,
         NzSwitchComponent,
+        NzTagComponent,
         NzRadioGroupComponent,
         NzRadioComponent,
         DictTypeEditFormComponent,
@@ -91,7 +96,7 @@ export interface DictType extends AuditInfo {
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [NzModalService]
 })
-export class DictTypeListComponent implements OnInit, AfterViewInit, OnDestroy {
+export class DictTypeListComponent implements AfterViewInit, OnDestroy {
 
     // 列表数据
     listOfDictType: DictType[] = [];
@@ -123,10 +128,8 @@ export class DictTypeListComponent implements OnInit, AfterViewInit, OnDestroy {
         }
     ];
 
-    enabledOption: any[] = [];
-
-
-    // @ViewChild("dictTypeTable") dt: Table;
+    private readonly authorities = inject(Store).selectSignal(selectAuthorities);
+    readonly canToggleStatus = computed(() => this.authorities().includes('sys-dict-type:toggle-status'));
 
     formDialogDisplay: boolean = false;
 
@@ -205,14 +208,6 @@ export class DictTypeListComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // 赋值给 nzScroll.y
         this.tableScrollY = `${Math.max(calculatedHeight, 100)}px`;
-    }
-
-    ngOnInit(): void {
-        this.enabledOption = [
-            {name: '启用', code: true},
-            {name: '禁用', code: false}
-        ];
-
     }
 
     updateCheckedSet(id: number, checked: boolean): void {
@@ -376,42 +371,18 @@ export class DictTypeListComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
 
-    statusChange(rowData: DictType) {
-        rowData.switchLoading = true;
-        const id: number = rowData['id'];
-        if (!rowData.enabled) {
-            this.dictTypeService.enabled(id).subscribe({
-                next: x => {
-                    rowData.switchLoading = false;
-                    rowData.enabled = !rowData.enabled;
-                    this.messageService.create('success', '已启用');
-                },
-                error: err => {
-                    this.errorMsg(err, rowData);
-                }
-            })
-        } else {
-            this.dictTypeService.disabled(id).subscribe({
-                next: x => {
-                    rowData.switchLoading = false;
-                    rowData.enabled = !rowData.enabled;
-                    this.messageService.create('success', '已禁用');
-                },
-                error: err => {
-                    this.errorMsg(err, rowData);
-                }
-            })
-        }
-    }
+    statusChange(item: DictType): void {
+        if (!this.canToggleStatus() || item.switchLoading) return;
 
-    errorMsg(err: any, rowData: DictType) {
-        let errTips;
-        if (err.error.msg) {
-            errTips = err.error.msg;
-        } else {
-            errTips = err.error.error;
-        }
-        rowData.switchLoading = false;
-        this.messageService.create('error', errTips);
+        const enabled = !item.enabled;
+        const request = enabled ? this.dictTypeService.enabled(item.id) : this.dictTypeService.disabled(item.id);
+        item.switchLoading = true;
+        request.pipe(finalize(() => item.switchLoading = false)).subscribe({
+            next: () => {
+                item.enabled = enabled;
+                this.messageService.success(`已${enabled ? '启用' : '禁用'}「${item.dictTypeName}」`);
+            },
+            error: err => this.messageService.error(err.error?.errorTips || err.error?.msg || err.error?.error || '切换启用状态失败')
+        });
     }
 }
