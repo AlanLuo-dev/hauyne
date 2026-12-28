@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import {DictItemService} from "../dict-item.service";
 import {NzMessageService} from "ng-zorro-antd/message";
 import {NzDrawerComponent, NzDrawerContentDirective} from "ng-zorro-antd/drawer";
@@ -28,9 +28,12 @@ import {NzRadioComponent, NzRadioGroupComponent} from "ng-zorro-antd/radio";
 import {NzModalService} from "ng-zorro-antd/modal";
 import {DictItemEditFormComponent} from "../dict-item-edit-form/dict-item-edit-form.component";
 import {AuditInfo} from "../../../../../common/audit-info";
-import {CdkDrag, CdkDragHandle, CdkDragSortEvent, CdkDropList, moveItemInArray} from "@angular/cdk/drag-drop";
+import {CdkDrag, CdkDragHandle, CdkDragDrop, CdkDropList, moveItemInArray} from "@angular/cdk/drag-drop";
 import {AuthorityDirective} from "../../../../../directives/authority.directive";
-import {finalize, Observable} from "rxjs";
+import {finalize, Observable, Subscription} from "rxjs";
+import {Store} from "@ngrx/store";
+import {selectAuthorities} from "../../../../../store/auth/auth.selector";
+import {NzDropdownModule} from "ng-zorro-antd/dropdown";
 import {MatIcon} from "@angular/material/icon";
 import {EnumOption} from "../../../../../common/enum-option";
 
@@ -54,6 +57,7 @@ export interface DictItem extends AuditInfo {
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         NzDrawerComponent,
+        NzDropdownModule,
         NzTableComponent,
         NzCellFixedDirective,
         NzTableCellDirective,
@@ -99,23 +103,30 @@ export class DictItemListComponent implements OnInit, OnDestroy {
     // 列表数据
     listOfDictItemForDictTypeId: DictItem[] = [];
 
-    // 是否加载中？
+    // 列表加载状态
     _loading: boolean = true;
 
-    selectedDictItems: any[] = [];
-
-    dictItemCountOfDictType: number = 0;
-
-    /* ----------------- 过滤条件 START ---------------  */
-    dictItemCode: string = "";
-    dictItemName: string = "";
+    dictItemCode = "";
+    dictItemName = "";
     enabled: boolean | null = null;
 
-    enabledOption: any[] = [];
+    private readonly authorities = inject(Store).selectSignal(selectAuthorities);
+    readonly canReorder = computed(() => this.authorities().includes('sys-dict-item:reorder'));
+    sortField: string | null = null;
+    sortOrder: string | null = null;
+    filtered = false;
+    saving = false;
+    loadFailed = false;
+    highlightedId?: number;
+    undo?: {items: DictItem[], movedId: number};
+    private undoTimer?: ReturnType<typeof setTimeout>;
+    private highlightTimer?: ReturnType<typeof setTimeout>;
+    private loadRequest?: Subscription;
 
-    /* ----------------- 过滤条件 END ---------------  */
-
-    // @ViewChild("dt") dt: Table;
+    get reorderEnabled(): boolean {
+        return this.canReorder() && !this.filtered && !this.sortField && !this._loading && !this.loadFailed
+            && !this.saving && this.listOfDictItemForDictTypeId.length > 1;
+    }
 
     /*复选框逻辑 start*/
     checked: boolean = false;
@@ -138,7 +149,7 @@ export class DictItemListComponent implements OnInit, OnDestroy {
     }
 
     refreshCheckedStatus(): void {
-        this.checked = this.listOfDictItemForDictTypeId.every(({id}) => this.setOfCheckedId.has(id));
+        this.checked = this.listOfDictItemForDictTypeId.length > 0 && this.listOfDictItemForDictTypeId.every(({id}) => this.setOfCheckedId.has(id));
         this.indeterminate = this.listOfDictItemForDictTypeId.some(({id}) => this.setOfCheckedId.has(id)) && !this.checked;
     }
 
@@ -164,56 +175,52 @@ export class DictItemListComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.enabledOption = [
-            {name: '启用', code: 1},
-            {name: '禁用', code: 0}
-        ];
-    }
-
-    findDictItemCountByDictTypeId() {
-        this.dictItemService.findDictItemCountByDictTypeId(this.dictTypeId).subscribe(res => {
-            this.dictItemCountOfDictType = res.dictItemCount;
-        });
+        this.search();
     }
 
     ngOnDestroy(): void {
+        this.loadRequest?.unsubscribe();
+        this.clearFeedback();
     }
 
-    onQueryParamsChange(queryParams: NzTableQueryParams): void {
-        this.findDictItemCountByDictTypeId();
+    onQueryParamsChange(params: NzTableQueryParams): void {
+        const sort = params.sort.find(item => item.value);
+        if (this.sortField === (sort?.key ?? null) && this.sortOrder === (sort?.value ?? null)) return;
+        this.sortField = sort?.key ?? null;
+        this.sortOrder = sort?.value ?? null;
+        this.search();
+    }
+
+    restoreOrder(): void {
+        this.sortField = this.sortOrder = null;
+        this.search();
+    }
+
+    search(): void {
+        this.loadRequest?.unsubscribe();
+        this.clearFeedback();
         this._loading = true;
-        const currentSort = queryParams.sort.find(item => item.value !== null);
-        let query: any = {
-
-            /**
-             * 排序条件
-             */
-            sortField: (currentSort && currentSort.key) || null,
-            sortOrder: (currentSort && currentSort.value) || null,
-
-            /**
-             * 过滤条件
-             */
+        this.filtered = !!(this.dictItemCode || this.dictItemName || this.enabled != null);
+        this.loadRequest = this.dictItemService.list({
+            sortField: this.sortField,
+            sortOrder: this.sortOrder,
             dictTypeId: this.dictTypeId,
             dictItemCode: this.dictItemCode,
             dictItemName: this.dictItemName,
             enabled: this.enabled
-        }
-        this.dictItemService.list(query).subscribe({
-            next: (res) => {
-                this._loading = false;
-                this.listOfDictItemForDictTypeId = res;
+        }).subscribe({
+            next: items => {
+                this.listOfDictItemForDictTypeId = items;
+                this._loading = this.loadFailed = false;
+                this.setOfCheckedId.clear();
+                this.refreshCheckedStatus();
             },
-            error: (err) => {
+            error: err => {
                 this._loading = false;
-                this.messageService.create('error', err.error.errorTips);
-            },
-            complete: () => this._loading = false
+                this.loadFailed = true;
+                this.messageService.error(err.error?.errorTips || '加载失败，请重试');
+            }
         });
-    }
-
-    search() {
-        this.onQueryParamsChange(this.dictItemService.createLazyLoadMetaData(0));
     }
 
     clearFilters() {
@@ -348,58 +355,67 @@ export class DictItemListComponent implements OnInit, OnDestroy {
         });
     }
 
-    /**
-     * 拖拽排序
-     * @param event
-     */
-    drop(event: CdkDragSortEvent) {
-        moveItemInArray(this.listOfDictItemForDictTypeId, event.previousIndex, event.currentIndex);
-        if (event.currentIndex != event.previousIndex) {
-            const modalRef = this.modal.confirm({
-                nzTitle: '你确定要改变排序吗？',
-                nzOkText: '确定',
-                nzOkType: 'primary',
-                nzOkDanger: true,
-                nzOnOk: () => new Promise<void>(
-                    (resolve, reject) => {
-                        // 禁用取消按钮
-                        modalRef.updateConfig({
-                            nzCancelDisabled: true,
-                            nzClosable: false
-                        });
+    drop(event: CdkDragDrop<unknown>): void {
+        if (event.isPointerOverContainer) this.move(event.previousIndex, event.currentIndex);
+    }
 
-                        this.dictItemService.reorder(
-                            this.dictTypeId,
-                            this.listOfDictItemForDictTypeId.map(item => item.id)
-                        ).subscribe({
-                            next: x => {
-                                this.messageService.create('success', '操作成功');
-                                this.search();
-                                this.setOfCheckedId.clear();
-                                this.refreshCheckedStatus();
-                                resolve(); // 关闭弹窗
-                            },
-                            error: err => {
-                                let tips;
-                                if (err.error.errorTips) {
-                                    tips = err.error.errorTips;
-                                } else {
-                                    tips = err.error.msg;
-                                }
-                                this.messageService.create('error', tips);
-                                modalRef.updateConfig({
-                                    nzCancelDisabled: false,
-                                    nzClosable: true
-                                }); // 恢复取消按钮
-                                reject(); // 阻止关闭弹窗
-                            }
-                        });
-                    }),
-                nzCancelText: '取消',
-                nzOnCancel: () => {
-                    moveItemInArray(this.listOfDictItemForDictTypeId, event.currentIndex, event.previousIndex);
+    onHandleKey(event: KeyboardEvent, index: number): void {
+        const targets: Record<string, number> = {
+            ArrowUp: index - 1,
+            ArrowDown: index + 1,
+            Home: 0,
+            End: this.listOfDictItemForDictTypeId.length - 1
+        };
+        if (event.altKey && Object.hasOwn(targets, event.key)) {
+            event.preventDefault();
+            this.move(index, targets[event.key]);
+        }
+    }
+
+    move(from: number, to: number): void {
+        const items = [...this.listOfDictItemForDictTypeId];
+        if (!this.reorderEnabled || from === to || !items[from] || !items[to]) return;
+        const movedId = items[from].id;
+        moveItemInArray(items, from, to);
+        this.saveOrder(items, movedId, false);
+    }
+
+    undoOrder(): void {
+        if (this.undo && this.reorderEnabled) this.saveOrder(this.undo.items, this.undo.movedId, true);
+    }
+
+    private clearFeedback(): void {
+        clearTimeout(this.undoTimer);
+        clearTimeout(this.highlightTimer);
+        this.highlightedId = undefined;
+        this.undo = undefined;
+    }
+
+    private saveOrder(items: DictItem[], movedId: number, undoing: boolean): void {
+        const previous = this.listOfDictItemForDictTypeId;
+        this.clearFeedback();
+        this.saving = true;
+        this.listOfDictItemForDictTypeId = items;
+        this.dictItemService.reorder(this.dictTypeId, previous.map(row => row.id), items.map(row => row.id))
+            .subscribe({
+                next: () => {
+                    this.saving = false;
+                    items.forEach((row, index) => row.sort = index + 1);
+                    this.highlightedId = movedId;
+                    this.highlightTimer = setTimeout(() => this.highlightedId = undefined, 1000);
+                    if (undoing) {
+                        this.messageService.success('已撤销排序');
+                    } else {
+                        this.undo = {items: previous, movedId};
+                        this.undoTimer = setTimeout(() => this.undo = undefined, 5000);
+                    }
+                },
+                error: err => {
+                    this.saving = false;
+                    this.listOfDictItemForDictTypeId = previous;
+                    this.messageService.error(err.error?.errorTips || err.error?.msg || '排序保存失败，正在重新加载');
+                    this.search();
                 }
             });
-        }
     }
 }

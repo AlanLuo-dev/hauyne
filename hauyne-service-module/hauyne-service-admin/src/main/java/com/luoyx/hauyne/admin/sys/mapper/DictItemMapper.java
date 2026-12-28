@@ -25,6 +25,10 @@ import java.util.Set;
  */
 public interface DictItemMapper extends GenericMapper<DictItem> {
 
+    Integer maxSort(@Param("dictTypeId") Long dictTypeId);
+
+    List<Long> selectOrderedIdsForUpdate(@Param("dictTypeId") Long dictTypeId);
+
     /**
      * 按字典类型id 查询字典选项
      *

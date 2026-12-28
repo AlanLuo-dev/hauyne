@@ -23,6 +23,10 @@
         ORDER BY id FOR UPDATE
     </select>
 
+    <select id="selectIdForUpdate" resultType="long" useCache="false" flushCache="true">
+        SELECT id FROM hyn_sys_dict_type WHERE id = #{id} FOR UPDATE
+    </select>
+
     <select id="selectIdForShare" resultType="long" useCache="false" flushCache="true">
         SELECT id FROM hyn_sys_dict_type WHERE id = #{id} FOR SHARE
     </select>

@@ -50,19 +50,6 @@
                 </nz-form-control>
             </nz-form-item>
 
-            <!-- 序号 -->
-            <nz-form-item>
-                <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired nzFor="sortInput">序号</nz-form-label>
-                <nz-form-control [nzSm]="14" [nzXs]="24" nzHasFeedback nzValidatingTip="Validating..." [nzErrorTip]="sortErrTpl">
-                    <input id="sortInput" type="text" nz-input autocomplete="off" formControlName="sort" />
-                    <ng-template #sortErrTpl>
-                        @if (sortFormControl.dirty && sortFormControl.errors?.['required']) {
-                            请填写排序
-                        }
-                    </ng-template>
-                </nz-form-control>
-            </nz-form-item>
-
             <!-- 启用状态 -->
             @if (this.id) {
                 <nz-form-item>
@@ -105,6 +92,9 @@
                     </ng-template>
                 </nz-form-control>
             </nz-form-item>
+            @if (!dictItemId) {
+                <p class="ant-typography-secondary">新选项将自动添加到列表末尾。</p>
+            }
         </form>
     </ng-container>
 </nz-modal>

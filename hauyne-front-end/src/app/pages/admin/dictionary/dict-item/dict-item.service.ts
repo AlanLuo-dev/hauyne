@@ -25,13 +25,8 @@ export class DictItemService extends AdminBaseService<number> {
         return this.http.get<any[]>(this.apiUrl, {params: httpParams});
     }
 
-    /**
-     * 改变排序
-     * @param dictTypeId 字典类型id
-     * @param dictItemIds 字典选项id数组
-     */
-    reorder(dictTypeId: number, dictItemIds: number[]): Observable<any> {
-        return this.http.patch<any>( `${this.apiUrl}/${dictTypeId}/reorder`, dictItemIds);
+    reorder(dictTypeId: number, expectedIds: number[], orderedIds: number[]): Observable<void> {
+        return this.http.patch<void>(this.apiUrl + '/' + dictTypeId + '/reorder', {expectedIds, orderedIds});
     }
 
     /**
@@ -73,13 +68,4 @@ export class DictItemService extends AdminBaseService<number> {
                 );
         }
     }
-
-    /**
-     * 查询字典类型下的字典选项数量
-     * @param dictTypeId 字典类型id
-     */
-    findDictItemCountByDictTypeId(dictTypeId: number): Observable<any> {
-        return this.http.get(`${this.apiUrl}/${dictTypeId}/dict-item-count`);
-    }
-
 }

@@ -63,9 +63,18 @@
         <choose>
             <when test="sortOrder == 'ascend'">ASC</when>
             <when test="sortOrder == 'descend'">DESC</when>
-        </choose>
+        </choose>, t.id ASC
     </select>
     
+    <select id="maxSort" resultType="int">
+        SELECT COALESCE(MAX(sort), 0) FROM hyn_sys_dict_item WHERE dict_type_id = #{dictTypeId}
+    </select>
+
+    <select id="selectOrderedIdsForUpdate" resultType="long" useCache="false" flushCache="true">
+        SELECT id FROM hyn_sys_dict_item WHERE dict_type_id = #{dictTypeId}
+        ORDER BY sort, id FOR UPDATE
+    </select>
+
     <select id="countByDictTypeId" parameterType="java.lang.Long" resultType="int">
         select count(*) from hyn_sys_dict_item where dict_type_id = #{dictTypeId}
     </select>

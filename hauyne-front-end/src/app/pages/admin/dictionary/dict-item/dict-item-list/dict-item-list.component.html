@@ -2,11 +2,11 @@
            (nzOnClose)="hide()"
            [nzMaskClosable]="false"
            [nzWidth]="'65%'"
-           [nzKeyboard]="false"
+           [nzKeyboard]="false" [nzClosable]="!saving"
 >
     <ng-container *nzDrawerContent>
 
-        <div class="filter-panel">
+        <div class="filter-panel" [inert]="saving">
             <div class="filters">
                 <label class="filter-field">
                     选项编码
@@ -19,8 +19,8 @@
                 <div class="filter-field">
                     启用状态
                     <nz-radio-group [(ngModel)]="enabled" nzSize="small" nzButtonStyle="solid" (ngModelChange)="search()">
-                        <label nz-radio-button nzValue="true">已启用</label>
-                        <label nz-radio-button nzValue="false">已禁用</label>
+                        <label nz-radio-button [nzValue]="true">已启用</label>
+                        <label nz-radio-button [nzValue]="false">已禁用</label>
                     </nz-radio-group>
                 </div>
                 <div class="search-actions" *appAuthority="'sys-dict-item:list'">
@@ -35,18 +35,37 @@
         </div>
 
         <div class="table-toolbar">
-            <button nz-button nzType="primary" nzSize="small" (click)="showEditFormDialog()"
+            <button nz-button nzType="primary" nzSize="small" [disabled]="saving" (click)="showEditFormDialog()"
                     *appAuthority="'sys-dict-item:add'">
                 <span nz-icon nzType="plus" nzTheme="outline"></span>创建字典选项
             </button>
-            <button nz-button nzType="primary" nzDanger nzSize="small" [disabled]="setOfCheckedId.size === 0"
+            <button nz-button nzType="primary" nzDanger nzSize="small" [disabled]="saving || setOfCheckedId.size === 0"
                     (click)="batchDeleteConfirm()" *appAuthority="'sys-dict-item:delete'">
                 <span nz-icon nzType="delete" nzTheme="outline"></span>批量删除
             </button>
+            @if (canReorder()) {
+                <div class="order-hint" role="status">
+                    @if (saving) {
+                        正在保存排序…
+                    } @else if (loadFailed) {
+                        加载失败<button nz-button nzType="link" nzSize="small" (click)="search()">重试</button>
+                    } @else if (undo) {
+                        排序已更新<button nz-button nzType="link" nzSize="small" (click)="undoOrder()">撤销</button>
+                    } @else if (filtered) {
+                        筛选时无法拖拽排序<button nz-button nzType="link" nzSize="small" (click)="clearFilters()">重置筛选</button>
+                    } @else if (sortField) {
+                        当前按{{ sortField === 'createdTime' ? '创建' : '修改' }}时间排列
+                        <button nz-button nzType="link" nzSize="small" (click)="restoreOrder()">恢复默认顺序</button>
+                    } @else if (reorderEnabled) {
+                        <span nz-icon nzType="info-circle"></span>
+                        按住左侧 <mat-icon fontSet="material-symbols-outlined">drag_indicator</mat-icon> 上下拖动可调整顺序
+                    }
+                </div>
+            }
         </div>
 
         <!-- 表数据 -->
-        <div class="search-result-list">
+        <div class="search-result-list" [inert]="saving">
             <nz-table (nzQueryParams)="onQueryParamsChange($event)"
                       [nzData]="listOfDictItemForDictTypeId"
                       [nzFrontPagination]="false"
@@ -57,52 +76,61 @@
             >
                 <thead>
                 <tr>
-                    <th nzWidth="40px"></th>
-                    <th nzWidth="44px" [nzChecked]="checked"
+                    <th nzWidth="100px" nzLeft nzAlign="center">{{ canReorder() ? '拖拽排序' : '序号' }}</th>
+                    <th nzLeft nzWidth="44px" [nzChecked]="checked"
                         (nzCheckedChange)="onAllChecked($event)"
                         [nzIndeterminate]="indeterminate"
                     ></th>
                     <th nzWidth="150px">字典选项编码</th>
                     <th nzWidth="160px">字典选项名称</th>
-                    <th nzWidth="80px" nzColumnKey="sort" [nzSortFn]="true">排序</th>
                     <th nzWidth="90px" nzAlign="center">启用状态</th>
                     <th nzWidth="116px" nzAlign="center">是否系统内置</th>
                     <th nzWidth="200px">图标</th>
                     <th>备注</th>
                     <th nzWidth="100px">创建人</th>
-                    <th nzWidth="170px" nzColumnKey="createdTime" [nzSortFn]="true">创建时间</th>
+                    <th nzWidth="170px" nzColumnKey="createdTime" [nzSortOrder]="sortField === 'createdTime' ? sortOrder : null" [nzSortFn]="true">创建时间</th>
                     <th nzWidth="100px">修改人</th>
-                    <th nzWidth="170px" nzColumnKey="lastUpdatedTime" [nzSortFn]="true">修改时间</th>
+                    <th nzWidth="170px" nzColumnKey="lastUpdatedTime" [nzSortOrder]="sortField === 'lastUpdatedTime' ? sortOrder : null" [nzSortFn]="true">修改时间</th>
                     <th nzWidth="96px" nzRight>操作</th>
                 </tr>
                 </thead>
 
-                <tbody class="striped-table-rows" cdkDropList (cdkDropListDropped)="drop($event)">
-                    @for (data of listOfDictItemForDictTypeId; track data.id) {
+                <tbody class="striped-table-rows" cdkDropList [cdkDropListDisabled]="!reorderEnabled" (cdkDropListDropped)="drop($event)">
+                    @for (data of listOfDictItemForDictTypeId; track data.id; let i = $index) {
                         <tr
-                            cdkDragLockAxis="y" cdkDrag cdkDragBoundary="tbody"
+                            [class.moved]="highlightedId === data.id" cdkDragLockAxis="y" cdkDrag cdkDragBoundary="tbody"
                         >
-                            <!-- 拖动按钮 -->
-                            <td>
-                                @if (this.listOfDictItemForDictTypeId.length === this.dictItemCountOfDictType) {
-                                    <mat-icon fontSet="material-symbols-outlined"
-                                              nz-tooltip [nzTooltipTitle]="'按住上下拖动以改变排序'"
-                                              #tooltip="nzTooltip"
-                                              (mousedown)="tooltip.hide()"
-                                              cdkDragHandle
-                                    >
-                                        drag_indicator
-                                    </mat-icon>
-                                }
+                            <td nzLeft nzAlign="center">
+                                <div class="order-cell">
+                                    @if (canReorder() && listOfDictItemForDictTypeId.length > 1) {
+                                        <button type="button" class="drag-handle" cdkDragHandle
+                                                [disabled]="!reorderEnabled" [attr.aria-label]="'调整' + data.dictItemName + '的顺序'"
+                                                (keydown)="onHandleKey($event, i)"
+                                                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End"
+                                                nz-tooltip nzTooltipTitle="上下拖动或按 Alt + ↑ / ↓ 调整顺序，点击查看更多操作"
+                                                #tooltip="nzTooltip" (mousedown)="tooltip.hide()"
+                                                nz-dropdown nzTrigger="click" [nzDropdownMenu]="moves">
+                                            <mat-icon fontSet="material-symbols-outlined">drag_indicator</mat-icon>
+                                        </button>
+                                        <nz-dropdown-menu #moves="nzDropdownMenu">
+                                            <ul nz-menu>
+                                                <li nz-menu-item [nzDisabled]="$first" (click)="move(i, 0)">移至顶部</li>
+                                                <li nz-menu-item [nzDisabled]="$first" (click)="move(i, i - 1)">上移</li>
+                                                <li nz-menu-item [nzDisabled]="$last" (click)="move(i, i + 1)">下移</li>
+                                                <li nz-menu-item [nzDisabled]="$last" (click)="move(i, listOfDictItemForDictTypeId.length - 1)">移至底部</li>
+                                            </ul>
+                                        </nz-dropdown-menu>
+                                    }
+                                    {{ saving ? i + 1 : data.sort }}
+                                </div>
                             </td>
                             <!-- 复选框 -->
-                            <td [nzChecked]="setOfCheckedId.has(data.id)"
+                            <td nzLeft [nzChecked]="setOfCheckedId.has(data.id)"
                                 (nzCheckedChange)="onItemChecked(data.id, $event)"
                             >
                             </td>
                             <td>{{ data.dictItemCode }}</td>
                             <td>{{ data.dictItemName }}</td>
-                            <td>{{ data.sort }}</td>
                             <td nzAlign="center">
                                 <nz-switch [(ngModel)]="data.enabled" nzSize="small"
                                            nz-tooltip [nzTooltipTitle]="data.enabled ? '已启用' : '已禁用'"

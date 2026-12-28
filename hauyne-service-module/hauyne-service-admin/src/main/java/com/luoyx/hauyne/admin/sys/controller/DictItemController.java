@@ -7,6 +7,7 @@ import com.luoyx.hauyne.admin.sys.query.DictItemNameUniqueCheckQuery;
 import com.luoyx.hauyne.admin.sys.query.DictItemQuery;
 import com.luoyx.hauyne.admin.sys.request.DictItemCreateDTO;
 import com.luoyx.hauyne.admin.sys.request.DictItemEditDTO;
+import com.luoyx.hauyne.admin.sys.request.DictItemReorderDTO;
 import com.luoyx.hauyne.admin.sys.response.DictItemCountByDictTypeVO;
 import com.luoyx.hauyne.admin.sys.response.DictItemDetailVO;
 import com.luoyx.hauyne.admin.sys.response.DictItemResultVO;
@@ -15,7 +16,6 @@ import com.luoyx.hauyne.api.Availability;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -173,19 +173,15 @@ public class DictItemController {
     /**
      * 重新设置字典选项的排序
      *
-     * @param dictTypeId
-     * @param reorderedDictItemIds
+     * @param dictTypeId 字典类型id
+     * @param request    操作前后的完整顺序
      */
     @Operation(summary = "重新设置字典选项的排序")
     @PreAuthorize("hasAuthority('sys-dict-item:reorder')")
     @PatchMapping(value = "/{dict-type-id}/reorder")
     public void reorder(@Validated @Parameter(description = "字典类型id") @PathVariable(value = "dict-type-id") Long dictTypeId,
-                        @Parameter(description = "重新排序的字典选项id列表")
-                        @NotNull(message = "字典选项id列表不能为空")
-                        @NotEmpty(message = "字典选项id列表不能为空数组")
-                        @RequestBody List<@NotNull(message = "字典选项id列表不能包含空元素") Long> reorderedDictItemIds
-    ) {
-        dictItemService.reorder(dictTypeId, reorderedDictItemIds);
+                        @Validated @RequestBody DictItemReorderDTO request) {
+        dictItemService.reorder(dictTypeId, request);
     }
 
     /**

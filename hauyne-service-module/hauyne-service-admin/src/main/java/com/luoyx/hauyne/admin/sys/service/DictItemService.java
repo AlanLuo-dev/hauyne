@@ -6,6 +6,7 @@ import com.luoyx.hauyne.admin.sys.query.DictItemNameUniqueCheckQuery;
 import com.luoyx.hauyne.admin.sys.query.DictItemQuery;
 import com.luoyx.hauyne.admin.sys.request.DictItemCreateDTO;
 import com.luoyx.hauyne.admin.sys.request.DictItemEditDTO;
+import com.luoyx.hauyne.admin.sys.request.DictItemReorderDTO;
 import com.luoyx.hauyne.admin.sys.response.DictItemDetailVO;
 import com.luoyx.hauyne.admin.sys.response.DictDropdownVO;
 import com.luoyx.hauyne.admin.sys.response.DictItemResultVO;
@@ -102,11 +103,10 @@ public interface DictItemService extends BaseService<DictItem> {
     /**
      * 重新排序某个字典类型下的所有字典选项
      *
-     * @param dictTypeId           字典类型id
-     * @param reorderedDictItemIds 重新排序的字典选项id列表
+     * @param dictTypeId 字典类型id
+     * @param request    操作前后的完整顺序
      */
-    void reorder(Long dictTypeId,
-                 List<Long> reorderedDictItemIds);
+    void reorder(Long dictTypeId, DictItemReorderDTO request);
 
     int countByDictTypeId(Long dictTypeId);
 

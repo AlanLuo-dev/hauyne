@@ -2,7 +2,6 @@ package com.luoyx.hauyne.admin.sys.service.impl;
 
 import com.luoyx.hauyne.admin.sys.converter.DictItemConverter;
 import com.luoyx.hauyne.admin.sys.entity.DictItem;
-import com.luoyx.hauyne.admin.sys.entity.DictType;
 import com.luoyx.hauyne.admin.sys.mapper.DictItemMapper;
 import com.luoyx.hauyne.admin.sys.mapper.DictTypeMapper;
 import com.luoyx.hauyne.admin.sys.query.DictItemCodeUniqueCheckQuery;
@@ -10,6 +9,7 @@ import com.luoyx.hauyne.admin.sys.query.DictItemNameUniqueCheckQuery;
 import com.luoyx.hauyne.admin.sys.query.DictItemQuery;
 import com.luoyx.hauyne.admin.sys.request.DictItemCreateDTO;
 import com.luoyx.hauyne.admin.sys.request.DictItemEditDTO;
+import com.luoyx.hauyne.admin.sys.request.DictItemReorderDTO;
 import com.luoyx.hauyne.admin.sys.response.DictItemDetailVO;
 import com.luoyx.hauyne.admin.sys.response.DictItemDropdownDTO;
 import com.luoyx.hauyne.admin.sys.response.DictDropdownVO;
@@ -26,7 +26,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -64,6 +63,11 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
 
         DictItem dictItem = dictItemConverter.toEntity(dictItemCreateDTO);
         dictItem.setEnabled(EnableStatusEnum.ENABLE.getBoolValue());
+        int maxSort = baseMapper.maxSort(dictItemCreateDTO.getDictTypeId());
+        if (maxSort >= Short.MAX_VALUE) {
+            throw new ValidateException("排序值已达上限，请先重新排序");
+        }
+        dictItem.setSort(maxSort + 1);
         baseMapper.insert(dictItem);
 
         return dictItem;
@@ -127,7 +131,7 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     @Override
     public void checkDictItemAddForm(DictItemCreateDTO addFormVO) {
         Long dictTypeId = addFormVO.getDictTypeId();
-        requireDictType(dictTypeId);
+        lockDictType(dictTypeId);
         String dictItemCode = addFormVO.getDictItemCode();
         DictItemCodeUniqueCheckQuery dictItemCodeUniqueCheckQuery = new DictItemCodeUniqueCheckQuery(null, dictTypeId, dictItemCode);
         if (!checkDictItemCodeUnique(dictItemCodeUniqueCheckQuery)) {
@@ -163,6 +167,12 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
         DictItemNameUniqueCheckQuery dictItemNameUniqueCheckQuery = new DictItemNameUniqueCheckQuery(id, dictTypeId, dictItemName);
         if (!checkDictItemNameUnique(dictItemNameUniqueCheckQuery)) {
             throw new ValidateException("字典选项名称\"" + dictItemName + "\"已被占用，请填写其他值");
+        }
+    }
+
+    private void lockDictType(Long dictTypeId) {
+        if (dictTypeMapper.selectIdForUpdate(dictTypeId) == null) {
+            throw new ValidateException("字典类型不存在");
         }
     }
 
@@ -251,51 +261,31 @@ public class DictItemServiceImpl extends BaseServiceImpl<DictItemMapper, DictIte
     /**
      * 重新排序某个字典类型下的所有字典选项
      *
-     * @param dictTypeId           字典类型id
-     * @param reorderedDictItemIds 重新排序的字典选项id列表
+     * @param dictTypeId 字典类型id
+     * @param request    操作前后的完整顺序
      */
     @Override
-    public void reorder(Long dictTypeId,
-                        List<Long> reorderedDictItemIds) {
-        // 校验字典类型是否存在
-        DictType dictType = dictTypeMapper.selectById(dictTypeId);
-        if (null == dictType) {
-            throw new ResourceNotFoundException("字典类型不存在");
+    @Transactional(rollbackFor = Exception.class)
+    public void reorder(Long dictTypeId, DictItemReorderDTO request) {
+        lockDictType(dictTypeId);
+        List<Long> current = baseMapper.selectOrderedIdsForUpdate(dictTypeId);
+        if (!current.equals(request.expectedIds())) {
+            throw new ValidateException("字典选项已变更，请刷新后重试");
         }
-
-        // dictItemIds不能传入重复的数据
-        Set<Long> distinctDictItemIds = new LinkedHashSet<>(reorderedDictItemIds);
-        if (reorderedDictItemIds.size() != distinctDictItemIds.size()) {
-            throw new ValidateException("字典选项Id重复");
+        List<Long> ordered = request.orderedIds();
+        if (ordered.size() != current.size() || !new LinkedHashSet<>(ordered).containsAll(current)) {
+            throw new ValidateException("排序必须包含当前字典的全部选项且不能重复");
         }
-
-        Map<String, Object> columnMap = new HashMap<>();
-        columnMap.put("dict_type_id", dictTypeId);
-        Map<Long, DictItem> dictItemMap = this.listByMap(columnMap)
-                .stream()
-                .collect(Collectors.toMap(item -> item.getId(), item -> item));
-
-        // dictItemIds 必须是 dictTypeId中所有字典选项的id.(也就是必须全量传递， 后台执行全量重新设置排序)
-        if (dictItemMap.size() != reorderedDictItemIds.size()) {
-            throw new ValidateException("拖拽排序必须全量传递字典选项id");
+        List<DictItem> items = new ArrayList<>();
+        for (int i = 0; i < ordered.size(); i++) {
+            DictItem item = new DictItem();
+            item.setId(ordered.get(i));
+            item.setSort(i + 1);
+            items.add(item);
         }
-        List<DictItem> dictItems = new ArrayList<>();
-        for (int i = 0; i < reorderedDictItemIds.size(); i++) {
-            Long tempDictItemId = reorderedDictItemIds.get(i);
-
-            // dictItemIds 必须是存在的数据
-            if (!dictItemMap.containsKey(tempDictItemId)) {
-                throw new ResourceNotFoundException("字典选项不存在");
-            }
-            DictItem dictItem = new DictItem();
-            dictItem.setId(tempDictItemId);
-            dictItem.setSort(i + 1);
-
-            dictItems.add(dictItem);
+        if (!this.updateBatchById(items)) {
+            throw new ValidateException("保存排序失败");
         }
-
-        // 按传入的dictItemIds顺序设置排序，入库
-        this.updateBatchById(dictItems);
     }
 
 
