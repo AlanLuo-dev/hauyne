@@ -26,6 +26,7 @@ public interface DictItemConverter {
      */
     DictItem toEntity(DictItemCreateDTO dictItemCreateDTO);
 
+    @Mapping(target = "enabled", ignore = true)
     DictItem toEntity(DictItemEditDTO editFormVO);
 
     /**

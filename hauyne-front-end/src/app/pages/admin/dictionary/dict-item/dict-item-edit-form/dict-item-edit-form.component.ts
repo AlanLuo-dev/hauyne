@@ -1,5 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {filter, map, startWith, Subject, take, tap} from "rxjs";
 import {switchMap} from "rxjs/operators";
 import {NzModalComponent, NzModalContentDirective} from "ng-zorro-antd/modal";
@@ -8,8 +8,6 @@ import {NzMessageService} from "ng-zorro-antd/message";
 import {NzColDirective, NzRowDirective} from "ng-zorro-antd/grid";
 import {NzFormControlComponent, NzFormDirective, NzFormItemComponent, NzFormLabelComponent} from "ng-zorro-antd/form";
 import {NzInputDirective} from "ng-zorro-antd/input";
-import {NzSwitchComponent} from "ng-zorro-antd/switch";
-import {NzTooltipDirective} from "ng-zorro-antd/tooltip";
 
 
 @Component({
@@ -19,17 +17,14 @@ import {NzTooltipDirective} from "ng-zorro-antd/tooltip";
     imports: [
         NzModalComponent,
         NzModalContentDirective,
-        FormsModule,
         NzColDirective,
+        NzRowDirective,
         NzFormControlComponent,
         NzFormDirective,
         NzFormItemComponent,
         NzFormLabelComponent,
         NzInputDirective,
-        NzRowDirective,
-        ReactiveFormsModule,
-        NzSwitchComponent,
-        NzTooltipDirective
+        ReactiveFormsModule
     ]
 })
 export class DictItemEditFormComponent implements OnInit {
@@ -83,7 +78,6 @@ export class DictItemEditFormComponent implements OnInit {
             this.dictItemService.getOne<any>(id).subscribe(data => {
                 this.dictItemForm.patchValue(data);
                 this.dictItemForm.addControl('id', new FormControl(data.id, Validators.required));
-                this.dictItemForm.addControl('enabled', new FormControl(data.enabled, Validators.required));
                 this.dictItemCodeFormControl.addAsyncValidators(this.dictItemService.dictItemCodeAsyncValidator(this.dictTypeId, id));
                 this.dictItemNameFormControl.addAsyncValidators(this.dictItemService.dictItemNameAsyncValidator(this.dictTypeId, id));
             });
@@ -171,10 +165,6 @@ export class DictItemEditFormComponent implements OnInit {
 
     get dictItemNameFormControl(): FormControl {
         return this.dictItemForm.get('dictItemName') as FormControl;
-    }
-
-    get enabledFormControl(): FormControl {
-        return this.dictItemForm.get('enabled') as FormControl;
     }
 
     get iconFormControl(): FormControl {

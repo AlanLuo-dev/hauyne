@@ -20,11 +20,4 @@ public class DictItemEditDTO extends DictItemCreateDTO {
     @Schema(description = "Id")
     @NotNull(message = "ID不能为空")
     private Long id;
-
-    /**
-     * 是否启用
-     */
-    @Schema(description = "是否启用【true=启用；false=禁用】")
-    @NotNull(message = "是否启用不能为空")
-    private Boolean enabled;
 }

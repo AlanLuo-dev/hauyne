@@ -50,22 +50,6 @@
                 </nz-form-control>
             </nz-form-item>
 
-            <!-- 启用状态 -->
-            @if (this.id) {
-                <nz-form-item>
-                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired nzFor="enabled">启用状态</nz-form-label>
-                    <nz-form-control [nzSm]="14" [nzXs]="24" nzHasFeedback nzValidatingTip="Validating...">
-                        <nz-switch id="enabled" formControlName="enabled" nzSize="small"
-                                   nz-tooltip [nzTooltipTitle]="enabledFormControl.getRawValue() ? '已启用' : '已禁用'"
-                                   nzTooltipPlacement="top"
-                                   [nzControl]="true"
-                                   (click)="this.enabledFormControl.setValue(!this.enabledFormControl.value)"
-                        >
-                        </nz-switch>
-                    </nz-form-control>
-                </nz-form-item>
-            }
-
             <!-- 图标 -->
             <nz-form-item>
                 <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired nzFor="icon">图标</nz-form-label>
@@ -93,7 +77,7 @@
                 </nz-form-control>
             </nz-form-item>
             @if (!dictItemId) {
-                <p class="ant-typography-secondary">新选项将自动添加到列表末尾。</p>
+                <p class="ant-typography-secondary">新选项将自动启用并添加到列表末尾。</p>
             }
         </form>
     </ng-container>

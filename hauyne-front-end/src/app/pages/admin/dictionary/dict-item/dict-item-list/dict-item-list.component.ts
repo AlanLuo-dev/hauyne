@@ -20,6 +20,7 @@ import {
 import {NzButtonComponent} from "ng-zorro-antd/button";
 import {NzIconDirective} from "ng-zorro-antd/icon";
 import {NzPopconfirmDirective} from "ng-zorro-antd/popconfirm";
+import {NzTagComponent} from "ng-zorro-antd/tag";
 import {NzSwitchComponent} from "ng-zorro-antd/switch";
 import {NzTooltipDirective} from "ng-zorro-antd/tooltip";
 import {FormsModule} from "@angular/forms";
@@ -70,6 +71,7 @@ export interface DictItem extends AuditInfo {
         NzIconDirective,
         NzPopconfirmDirective,
         NzSwitchComponent,
+        NzTagComponent,
         NzTbodyComponent,
         NzTdAddOnComponent,
         NzTooltipDirective,
@@ -111,6 +113,7 @@ export class DictItemListComponent implements OnInit, OnDestroy {
     enabled: boolean | null = null;
 
     private readonly authorities = inject(Store).selectSignal(selectAuthorities);
+    readonly canToggleStatus = computed(() => this.authorities().includes('sys-dict-item:toggle-status'));
     readonly canReorder = computed(() => this.authorities().includes('sys-dict-item:reorder'));
     sortField: string | null = null;
     sortOrder: string | null = null;
@@ -167,7 +170,6 @@ export class DictItemListComponent implements OnInit, OnDestroy {
 
     // ~ 字典选项表单相关 END ------------------------------------------------------
     cancelButtonDisabled: boolean = false;
-    showTooltip: boolean = false;
 
     constructor(private readonly dictItemService: DictItemService,
                 private readonly messageService: NzMessageService,
@@ -238,46 +240,19 @@ export class DictItemListComponent implements OnInit, OnDestroy {
     }
 
 
-    dictItemStatusChange(rowData: DictItem) {
-        rowData.switchLoading = true;
-        const id: number = rowData['id'];
-        if (!rowData.enabled) {
-            this.dictItemService.enabled(id).subscribe({
-                next: x => {
-                    rowData.switchLoading = false;
-                    rowData.enabled = !rowData.enabled;
-                    this.messageService.create('success', '已启用');
-                },
-                error: err => {
-                    this.errorMessage(err, rowData);
-                }
-            })
-        } else {
-            this.dictItemService.disabled(id).subscribe({
-                next: x => {
-                    rowData.switchLoading = false;
-                    rowData.enabled = !rowData.enabled;
-                    this.messageService.create('success', '已禁用');
-                },
-                error: err => {
-                    this.errorMessage(err, rowData);
-                }
-            })
-        }
-    }
+    dictItemStatusChange(item: DictItem): void {
+        if (!this.canToggleStatus() || item.switchLoading) return;
 
-    errorMessage(err: any, rowData: DictItem) {
-        let tips;
-        if (err.error.msg) {
-            tips = err.error.msg;
-        } else {
-            tips = err.error.error;
-        }
-        this.messageService.create('success', tips);
-        rowData.switchLoading = false;
-        setTimeout(() => {
-            rowData['enabled'] = !rowData['enabled'];
-        }, 500);
+        const enabled = !item.enabled;
+        const request = enabled ? this.dictItemService.enabled(item.id) : this.dictItemService.disabled(item.id);
+        item.switchLoading = true;
+        request.pipe(finalize(() => item.switchLoading = false)).subscribe({
+            next: () => {
+                item.enabled = enabled;
+                this.messageService.success(`已${enabled ? '启用' : '禁用'}「${item.dictItemName}」`);
+            },
+            error: err => this.messageService.error(err.error?.errorTips || err.error?.msg || '切换启用状态失败')
+        });
     }
 
     /**
