@@ -1,10 +1,20 @@
+hauyne:
+  dev:
+    developer-id: ${HAUYNE_DEVELOPER_ID:${user.name}}
+  rabbitmq:
+    auto-create-vhost: ${HAUYNE_MQ_AUTO_CREATE_VHOST:true}
+    # 默认使用 AMQP 主机的 HTTP 15672 端口和连接账号，也可单独指定管理端点和凭据。
+    management-url: ${HAUYNE_MQ_MANAGEMENT_URL:}
+    admin-username: ${HAUYNE_MQ_ADMIN_USERNAME:}
+    admin-password: ${HAUYNE_MQ_ADMIN_PASSWORD:}
+
 spring:
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-    virtual-host: /
+    host: ${HAUYNE_MQ_HOST:localhost}
+    port: ${HAUYNE_MQ_PORT:5672}
+    username: ${HAUYNE_MQ_USERNAME:guest}
+    password: ${HAUYNE_MQ_PASSWORD:guest}
+    virtual-host: /dev/${hauyne.dev.developer-id}
     ssl:
       enabled: false
 

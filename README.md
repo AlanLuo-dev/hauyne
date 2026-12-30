@@ -76,6 +76,24 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 > **注意：** RabbitMQ 默认的 `guest` 账号通常仅允许从本机连接。以上账号密码仅用于本地开发环境，请勿用于生产环境或暴露到公网。
 
+#### RabbitMQ 开发者隔离
+
+UAA、Admin、AuditLog 和 Message 通过 [rabbitmq-dev.yml](hauyne-service-module/hauyne-service-config/src/main/resources/dev/rabbitmq-dev.yml) 连接各自的 `/dev/<开发者标识>`。同一开发者启动的所有服务使用同一个标识。默认取 JVM 的 `user.name`，多人使用相同系统用户名时，在各自电脑上设置唯一的 `HAUYNE_DEVELOPER_ID`，例如 `zhangsan`。修改环境变量后重启 IDEA 及相关服务。
+
+首次使用时，在 RabbitMQ 服务器上启用管理插件（`rabbitmq-plugins enable rabbitmq_management`）。先启动 Eureka 和 Config，再启动业务服务。[RabbitMQ Starter](hauyne-starter-module/hauyne-rabbitmq-spring-boot-starter) 会在首次 AMQP 连接前创建缺失的 VHost，给已有的业务账号补齐该 VHost 的配置、写入、读取权限。已配置的权限规则会保留。管理 API 请求失败时服务会中止启动，修正配置后即可重试。
+
+| 环境变量 | 用途及默认值 |
+|---|---|
+| `HAUYNE_MQ_HOST`、`HAUYNE_MQ_PORT` | AMQP 地址，默认 `localhost:5672`。共享服务器时将主机设为团队地址，例如 `192.168.1.100` |
+| `HAUYNE_MQ_USERNAME`、`HAUYNE_MQ_PASSWORD` | 已有的业务账号和密码，本机默认使用 `guest` |
+| `HAUYNE_MQ_MANAGEMENT_URL` | 管理服务根地址，默认使用 AMQP 主机的 HTTP 15672 端口。可设为 `https://mq.example.com`，省略 `/api` |
+| `HAUYNE_MQ_ADMIN_USERNAME`、`HAUYNE_MQ_ADMIN_PASSWORD` | 管理 API 需要具备创建 VHost 和授权能力的账号。默认复用业务凭据，独立管理凭据须成对设置 |
+| `HAUYNE_MQ_AUTO_CREATE_VHOST` | 开发配置默认 `true`。已预置个人 VHost 和权限时可设为 `false`，跳过管理 API 调用 |
+
+共享服务器时，建议使用专用的开发环境 RabbitMQ，设置 HTTPS 管理地址，通过本机环境变量提供凭据。共用业务账号时，个人 VHost 能防止同名队列互抢消息。若还需要限制开发者访问他人的 VHost，请分别配置业务账号，由管理员预先授权并关闭自动创建，避免向开发者分发管理凭据。
+
+接入其他微服务时，引入 `com.luoyx.hauyne:hauyne-rabbitmq-spring-boot-starter` 并在配置中心的开发配置列表中加入 `rabbitmq`。Starter 默认关闭自动创建，只有显式启用 `hauyne.rabbitmq.auto-create-vhost` 时才会为匹配当前开发者的 `/dev/<开发者标识>` 执行初始化。原 VHost 的消息保留在原队列中。
+
 ### 3. 创建数据库并导入 SQL
 
 在 MySQL 中创建以下三个数据库：

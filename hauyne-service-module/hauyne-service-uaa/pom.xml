@@ -96,8 +96,9 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <groupId>com.luoyx.hauyne</groupId>
+            <artifactId>hauyne-rabbitmq-spring-boot-starter</artifactId>
+            <version>${project.parent.version}</version>
         </dependency>
 
         <!-- OAuth2.0授权服务器 -->

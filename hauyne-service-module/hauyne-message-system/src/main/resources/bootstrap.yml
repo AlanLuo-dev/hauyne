@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: hauyne-message-system
+  cloud:
+    config:
+      discovery:
+        service-id: service-config
+        enabled: true
+      fail-fast: true
+      profile: dev
+      name: rabbitmq, ${spring.application.name}
+  rabbitmq:
+    name: ${spring.application.name}
