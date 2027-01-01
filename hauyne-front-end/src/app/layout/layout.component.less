@@ -1,9 +1,11 @@
+@header-height: 48px;
+
 .sidebar-logo {
     position: relative;
-    height: 64px;
+    height: @header-height;
     padding-left: 24px;
     overflow: hidden;
-    line-height: 64px;
+    line-height: @header-height;
     transition: all .3s;
     background: white;
 }
@@ -25,15 +27,16 @@
 }
 
 nz-header {
-    flex: 0 0 64px;
-    height: 64px;
+    flex: 0 0 @header-height;
+    height: @header-height;
+    line-height: @header-height;
     padding: 0;
     width: 100%;
     z-index: 2;
 
     .app-header {
         position: relative;
-        height: 64px;
+        height: @header-height;
         padding: 0 20px;
         box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
         background: white;
@@ -66,7 +69,7 @@ nz-header {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 64px;
+            height: @header-height;
             padding: 0 12px;
             font-size: 20px;
             cursor: pointer;
