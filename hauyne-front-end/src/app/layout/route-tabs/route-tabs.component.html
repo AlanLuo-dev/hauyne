@@ -5,10 +5,13 @@
             @let menu = menuByPath().get(tab.path);
             @let title = menu?.title || tab.title;
             <div class="page-tab" [class.active]="active() === tab.route" [cdkContextMenuTriggerFor]="actions">
-                <!-- 路径只画两侧斜边和顶部，底边不闭合，激活时白色填充与下方内容区相连。 -->
+                <!-- 未激活标签补齐底线，激活标签用白色填充覆盖底线，与下方内容区相连。 -->
                 <svg class="tab-shape" viewBox="0 0 174 40" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 40 Q6 40 9 32 L19 7 Q22 1 29 1 H145 Q152 1 155 7 L165 32 Q168 40 174 40"
+                    <path d="M0 40 L16 0.5 H158 L174 40"
                           vector-effect="non-scaling-stroke" />
+                    @if (active() !== tab.route) {
+                        <path d="M0 39.5 H174" vector-effect="non-scaling-stroke" />
+                    }
                 </svg>
                 <a [routerLink]="tab.url" [attr.aria-current]="active() === tab.route ? 'page' : null">
                     @if (menu?.icon; as icon) {
