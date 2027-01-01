@@ -3,8 +3,7 @@ hauyne:
     developer-id: ${HAUYNE_DEVELOPER_ID:${user.name}}
   rabbitmq:
     auto-create-vhost: ${HAUYNE_MQ_AUTO_CREATE_VHOST:true}
-    # 默认使用 AMQP 主机的 HTTP 15672 端口和连接账号，也可单独指定管理端点和凭据。
-    management-url: ${HAUYNE_MQ_MANAGEMENT_URL:}
+    management-url: ${HAUYNE_MQ_MANAGEMENT_URL:}              # 默认使用 AMQP 主机的 HTTP 15672 端口和连接账号，也可单独指定管理端点和凭据。
     admin-username: ${HAUYNE_MQ_ADMIN_USERNAME:}
     admin-password: ${HAUYNE_MQ_ADMIN_PASSWORD:}
 
