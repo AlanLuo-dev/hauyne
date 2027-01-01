@@ -98,6 +98,7 @@
             </div>
         </nz-header>
 
+        <!-- 标签栏只负责导航。所有标签共用下方的路由出口，后台页面由 TabReuseStrategy 保管。 -->
         <app-route-tabs [menus]="menus"></app-route-tabs>
         <nz-content>
             <div class="inner-content">

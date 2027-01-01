@@ -1,19 +1,37 @@
 @if (tabs().length) {
     <nav aria-label="已打开的页面">
-        @for (tab of tabs(); track tab.route) {
+        <!-- 使用路由配置作为标识，查询参数变化时可以沿用原来的标签元素。 -->
+        @for (tab of tabs(); track tab.route; let last = $last) {
             @let menu = menuByPath().get(tab.path);
             @let title = menu?.title || tab.title;
-            <div class="page-tab" [class.active]="active() === tab.route">
+            <div class="page-tab" [class.active]="active() === tab.route" [cdkContextMenuTriggerFor]="actions">
+                <!-- 路径只画两侧斜边和顶部，底边不闭合，激活时白色填充与下方内容区相连。 -->
+                <svg class="tab-shape" viewBox="0 0 174 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 40 Q6 40 9 32 L19 7 Q22 1 29 1 H145 Q152 1 155 7 L165 32 Q168 40 174 40"
+                          vector-effect="non-scaling-stroke" />
+                </svg>
                 <a [routerLink]="tab.url" [attr.aria-current]="active() === tab.route ? 'page' : null">
                     @if (menu?.icon; as icon) {
                         <span nz-icon [nzType]="icon"></span>
                     }
                     {{ title }}
                 </a>
-                <button type="button" [attr.aria-label]="'关闭' + title" (click)="close(tab)">
+                <!-- 关闭按钮放在链接外面，关闭后台标签时不会顺带跳转到该页面。 -->
+                <button class="close" type="button" [attr.aria-label]="'关闭' + title" (click)="close(tab)">
                     <span nz-icon nzType="close"></span>
                 </button>
             </div>
+
+            <!-- 在当前标签的作用域内定义菜单，右键操作后台页时无需先选中它。 -->
+            <ng-template #actions>
+                <div cdkMenu class="tab-menu" [attr.aria-label]="title + '的标签页操作'">
+                    <button type="button" cdkMenuItem (cdkMenuItemTriggered)="close(tab)">关闭</button>
+                    <button type="button" cdkMenuItem [cdkMenuItemDisabled]="tabs().length === 1"
+                            (cdkMenuItemTriggered)="close(tab, 'others')">关闭其他标签页</button>
+                    <button type="button" cdkMenuItem [cdkMenuItemDisabled]="last"
+                            (cdkMenuItemTriggered)="close(tab, 'right')">关闭右侧标签页</button>
+                </div>
+            </ng-template>
         }
     </nav>
 }

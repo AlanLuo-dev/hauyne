@@ -33,6 +33,17 @@ describe('路由标签页', () => {
     let router: Router;
     let allowNavigation: boolean;
 
+    beforeAll(() => {
+
+        // happy-dom 的观察器方法不可枚举，Zone.js 包装时会漏掉 disconnect。
+        // 仅在这个测试环境恢复原始观察器，让 CDK 能正常释放菜单浮层。
+        if (!MutationObserver.prototype.disconnect) {
+            vi.stubGlobal('MutationObserver', Reflect.get(globalThis, '__zone_symbol__MutationObserver'));
+        }
+    });
+
+    afterAll(() => vi.unstubAllGlobals());
+
     beforeEach(async () => {
         allowNavigation = true;
         TestBed.configureTestingModule({
@@ -70,6 +81,93 @@ describe('路由标签页', () => {
     function currentPage(): Page {
         return harness.routeDebugElement!.query(By.directive(Page)).componentInstance;
     }
+
+    async function openMenu(index: number) {
+        const link = harness.routeNativeElement!.querySelectorAll('nav a')[index];
+        const event = new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2});
+        link.dispatchEvent(event);
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(event.defaultPrevented).toBe(true);
+
+        // CDK 将菜单挂在文档的浮层容器中，菜单不在标签栏元素内部。
+        const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-menu button'));
+        expect(items.map(item => item.textContent?.trim())).toEqual(['关闭', '关闭其他标签页', '关闭右侧标签页']);
+        return items;
+    }
+
+    async function choose(index: number, command: string) {
+        const items = await openMenu(index);
+        items.find(item => item.textContent?.trim() === command)!.click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(document.querySelector('.tab-menu')).toBeNull();
+    }
+
+    it('右键关闭后台标签时不切换页面，最后一个标签的两个批量操作均禁用', async () => {
+        const first = currentPage();
+        await harness.navigateByUrl('/admin/b');
+        const second = currentPage();
+        await choose(0, '关闭');
+        expect(first.destroyRef.destroyed).toBe(true);
+        expect(currentPage()).toBe(second);
+        const [, others, right] = await openMenu(0);
+        expect(others.getAttribute('aria-disabled')).toBe('true');
+        expect(right.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('对后台标签关闭其他标签页时，恢复该页并销毁其他页面', async () => {
+        const first = currentPage();
+        await harness.navigateByUrl('/admin/b');
+        const second = currentPage();
+        await harness.navigateByUrl('/admin/c');
+        const third = currentPage();
+        await choose(1, '关闭其他标签页');
+        expect(currentPage()).toBe(second);
+        expect(first.destroyRef.destroyed).toBe(true);
+        expect(third.destroyRef.destroyed).toBe(true);
+        expect(harness.routeNativeElement!.querySelectorAll('nav a')).toHaveLength(1);
+    });
+
+    it('按显示位置关闭右侧标签，在保留的标签中回到最近访问的页面', async () => {
+        const first = currentPage();
+        await harness.navigateByUrl('/admin/b');
+        await harness.navigateByUrl('/admin/a');
+        await harness.navigateByUrl('/admin/c');
+        const third = currentPage();
+        await choose(1, '关闭右侧标签页');
+        expect(currentPage()).toBe(first);
+        expect(third.destroyRef.destroyed).toBe(true);
+        expect(harness.routeNativeElement!.querySelectorAll('nav a')).toHaveLength(2);
+        const [, others, right] = await openMenu(1);
+        expect(others.hasAttribute('aria-disabled')).toBe(false);
+        expect(right.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('关闭当前页右侧的所有后台标签，保留当前页面实例', async () => {
+        const first = currentPage();
+        await harness.navigateByUrl('/admin/b');
+        const second = currentPage();
+        await harness.navigateByUrl('/admin/c');
+        const third = currentPage();
+        await harness.navigateByUrl('/admin/a');
+        await choose(0, '关闭右侧标签页');
+        expect(currentPage()).toBe(first);
+        expect(second.destroyRef.destroyed).toBe(true);
+        expect(third.destroyRef.destroyed).toBe(true);
+        expect(harness.routeNativeElement!.querySelectorAll('nav a')).toHaveLength(1);
+    });
+
+    it('批量关闭被守卫拦截时，保留全部标签与缓存', async () => {
+        await harness.navigateByUrl('/admin/b');
+        const second = currentPage();
+        await harness.navigateByUrl('/admin/c');
+        allowNavigation = false;
+        await choose(0, '关闭右侧标签页');
+        expect(router.url).toBe('/admin/c');
+        expect(second.destroyRef.destroyed).toBe(false);
+        expect(harness.routeNativeElement!.querySelectorAll('nav a')).toHaveLength(3);
+    });
 
     it('从菜单和标签切换时复用页面，关闭当前页后回到最近访问的页面', async () => {
         const input = element<HTMLInputElement>('input');

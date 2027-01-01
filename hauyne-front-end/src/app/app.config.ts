@@ -37,6 +37,9 @@ export const appConfig: ApplicationConfig = {
     providers: [
         // 路由配置 总入口
         provideRouter(routes),
+
+        // Router 通过 RouteReuseStrategy 存取页面，标签栏通过 TabReuseStrategy 关闭页面。
+        // useExisting 让两个注入入口指向同一实例，确保关闭标签时能找到 Router 缓存的页面。
         {provide: RouteReuseStrategy, useExisting: TabReuseStrategy},
         provideAnimationsAsync(),
         provideNzI18n(zh_CN),
