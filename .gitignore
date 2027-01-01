@@ -7,5 +7,10 @@ gen
 *.log
 rebel.xml
 rebel.xml.bak
-/.idea/
+# Share only the root project's default inspection profile.
+!/.idea/
+/.idea/*
+!/.idea/inspectionProfiles/
+/.idea/inspectionProfiles/*
+!/.idea/inspectionProfiles/Project_Default.xml
 
