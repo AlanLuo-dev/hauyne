@@ -6,9 +6,9 @@ import {AuthorityListComponent} from "./authority/authority-list/authority-list.
 import {UserListComponent} from "./user/user-list/user-list.component";
 
 export const ADMIN_ROUTES: Routes = [
-    {path: 'role', component: RoleListComponent},
-    {path: 'dictionary/dict-type', component: DictTypeListComponent},
-    {path: 'login-history', component: LoginHistoryComponent},
-    {path: 'authority', component: AuthorityListComponent},
-    {path: 'user', component: UserListComponent}
+    {path: 'role', component: RoleListComponent, data: {tab: '角色管理'}},
+    {path: 'dictionary/dict-type', component: DictTypeListComponent, data: {tab: '字典管理'}},
+    {path: 'login-history', component: LoginHistoryComponent, data: {tab: '登录历史'}},
+    {path: 'authority', component: AuthorityListComponent, data: {tab: '权限管理'}},
+    {path: 'user', component: UserListComponent, data: {tab: '用户管理'}}
 ];

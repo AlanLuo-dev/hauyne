@@ -1,0 +1,19 @@
+@if (tabs().length) {
+    <nav aria-label="已打开的页面">
+        @for (tab of tabs(); track tab.route) {
+            @let menu = menuByPath().get(tab.path);
+            @let title = menu?.title || tab.title;
+            <div class="page-tab" [class.active]="active() === tab.route">
+                <a [routerLink]="tab.url" [attr.aria-current]="active() === tab.route ? 'page' : null">
+                    @if (menu?.icon; as icon) {
+                        <span nz-icon [nzType]="icon"></span>
+                    }
+                    {{ title }}
+                </a>
+                <button type="button" [attr.aria-label]="'关闭' + title" (click)="close(tab)">
+                    <span nz-icon nzType="close"></span>
+                </button>
+            </div>
+        }
+    </nav>
+}

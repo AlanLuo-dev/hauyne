@@ -1,4 +1,6 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {RouteTabsComponent} from './route-tabs/route-tabs.component';
 import {MatSidenavModule} from "@angular/material/sidenav";
 import {NgTemplateOutlet} from "@angular/common";
 import {Router, RouterLink, RouterOutlet} from "@angular/router";
@@ -26,8 +28,7 @@ import {authFailure} from "../store/auth/auth.action";
     imports: [
         MatSidenavModule,
         RouterOutlet,
-        MatSidenavModule,
-        RouterOutlet,
+        RouteTabsComponent,
         NzHeaderComponent,
         NzIconDirective,
         MatButtonModule,
@@ -54,10 +55,6 @@ export class LayoutComponent {
      */
     drawerOpened: boolean = true;
 
-    tabs: Array<{ name: string; content: string; disabled: boolean; icon: string }> = [];
-
-    deepColor: boolean = true;
-
     menus: SystemMenu[] = [];
 
     realName: string = '';
@@ -74,26 +71,15 @@ export class LayoutComponent {
         private modal: NzModalService,
         private store: Store) {
 
-        this.store.pipe(select(selectMenus)).subscribe(menus => {
+        this.store.pipe(select(selectMenus), takeUntilDestroyed()).subscribe(menus => {
             this.menus = menus;
         })
 
-        this.store.pipe(select(selectRealName)).subscribe(realName => {
+        this.store.pipe(select(selectRealName), takeUntilDestroyed()).subscribe(realName => {
             this.realName = realName;
         })
     }
 
-
-    ngOnInit(): void {
-        for (let i = 0; i < 10; i++) {
-            this.tabs.push({
-                name: `Tab ${i}`,
-                disabled: i === 4,
-                content: `Content of tab ${i}`,
-                icon: 'apple'
-            });
-        }
-    }
 
     toggleFullscreen() {
         if (!this.isFullScreen) {
@@ -102,10 +88,6 @@ export class LayoutComponent {
             screenfull.exit();
         }
         this.isFullScreen = !this.isFullScreen;
-    }
-
-    closeTab({index}: { index: number }): void {
-        this.tabs.splice(index, 1);
     }
 
     modifyPassword() {

@@ -1,5 +1,6 @@
 import {ApplicationConfig, importProvidersFrom, isDevMode} from '@angular/core';
-import {provideRouter} from '@angular/router';
+import {provideRouter, RouteReuseStrategy} from '@angular/router';
+import {TabReuseStrategy} from './layout/route-tabs/tab-reuse.strategy';
 
 import {routes} from './app.routes';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
@@ -36,6 +37,7 @@ export const appConfig: ApplicationConfig = {
     providers: [
         // 路由配置 总入口
         provideRouter(routes),
+        {provide: RouteReuseStrategy, useExisting: TabReuseStrategy},
         provideAnimationsAsync(),
         provideNzI18n(zh_CN),
         provideNzDateFnsAdapter({

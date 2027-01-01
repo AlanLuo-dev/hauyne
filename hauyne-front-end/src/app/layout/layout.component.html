@@ -20,7 +20,7 @@
             <ng-template #menuTpl let-menus>
                 @for (menu of menus; track menu) {
                     <!-- 没有子菜单 -->
-                    @if (!menu.children) {
+                    @if (!menu.children?.length) {
                         <li
                             nz-menu-item
                             [nzMatchRouter]="true"
@@ -98,6 +98,7 @@
             </div>
         </nz-header>
 
+        <app-route-tabs [menus]="menus"></app-route-tabs>
         <nz-content>
             <div class="inner-content">
                 <router-outlet></router-outlet>
