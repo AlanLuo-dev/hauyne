@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -80,6 +81,10 @@ class RabbitMqVHostInitializerTest {
      * @return 指向当前测试管理端点的应用上下文构建器
      */
     private ApplicationContextRunner dev() {
+        return enabled().withPropertyValues("spring.cloud.config.profile=dev");
+    }
+
+    private ApplicationContextRunner enabled() {
         return runner.withPropertyValues(
                 "hauyne.dev.developer-id=${HAUYNE_DEVELOPER_ID:${user.name}}",
                 "hauyne.rabbitmq.auto-create-vhost=true",
@@ -87,6 +92,38 @@ class RabbitMqVHostInitializerTest {
                 "spring.rabbitmq.virtual-host=/dev/${hauyne.dev.developer-id}",
                 "spring.rabbitmq.username=app",
                 "spring.rabbitmq.password=app-password");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            ",,false",
+            "dev,,true",
+            ",dev,true",
+            "dev,dev,true",
+            "prod,,false",
+            ",test,false",
+            "prod,dev,false",
+            "dev,prod,false",
+            "'dev,prod',dev,false",
+            "dev,'dev,test',false"
+    })
+    void restrictCreationToDevelopment(String active, String config, boolean allowed) {
+        var application = enabled().withPropertyValues("HAUYNE_DEVELOPER_ID=lisi");
+        if (active != null) {
+            application = application.withPropertyValues("spring.profiles.active=" + active);
+        }
+        if (config != null) {
+            application = application.withPropertyValues("spring.cloud.config.profile=" + config);
+        }
+        if (allowed) {
+            responses.add(200);
+            responses.add(200);
+        }
+        application.run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context.containsBean("rabbitMqVHostInitializer")).isEqualTo(allowed);
+            assertThat(requests.isEmpty()).isEqualTo(!allowed);
+        });
     }
 
     /**

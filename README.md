@@ -78,6 +78,10 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 #### RabbitMQ 开发者隔离
 
+自动创建 VHost 需要同时开启 `hauyne.rabbitmq.auto-create-vhost` 并明确使用开发环境。Spring 活动环境和 `spring.cloud.config.profile` 至少有一处指定 `dev`，另一处只能未设置或同为 `dev`。未指定环境、混用多个环境或两处配置冲突时，Starter 不会调用管理 API。
+
+四个业务服务的 `bootstrap.yml` 默认指定 `spring.cloud.config.profile=dev`。部署到测试或生产环境时，请将其覆盖为对应环境，并预先配置 VHost 和账号权限。
+
 UAA、Admin、AuditLog 和 Message 通过 [rabbitmq-dev.yml](hauyne-service-module/hauyne-service-config/src/main/resources/dev/rabbitmq-dev.yml) 连接各自的 `/dev/<开发者标识>`。同一开发者启动的所有服务使用同一个标识。默认取 JVM 的 `user.name`，多人使用相同系统用户名时，在各自电脑上设置唯一的 `HAUYNE_DEVELOPER_ID`，例如 `zhangsan`。修改环境变量后重启 IDEA 及相关服务。
 
 首次使用时，在 RabbitMQ 服务器上启用管理插件（`rabbitmq-plugins enable rabbitmq_management`）。先启动 Eureka 和 Config，再启动业务服务。[RabbitMQ Starter](hauyne-starter-module/hauyne-rabbitmq-spring-boot-starter) 会在首次 AMQP 连接前创建缺失的 VHost，给已有的业务账号补齐该 VHost 的配置、写入、读取权限。已配置的权限规则会保留。管理 API 请求失败时服务会中止启动，修正配置后即可重试。

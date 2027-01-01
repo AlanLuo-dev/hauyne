@@ -96,6 +96,8 @@ final class RabbitMqVHostInitializer implements ConnectionFactoryCustomizer {
     private String authorization(ConnectionFactory factory) {
         String user = properties.getAdminUsername();
         String password = properties.getAdminPassword();
+
+        // 仅当管理用户名和密码均未配置时，才复用 AMQP 业务账号和密码。只配置一项时由下方断言报错。
         if (!StringUtils.hasText(user) && !StringUtils.hasLength(password)) {
             user = factory.getUsername();
             password = factory.getPassword();
