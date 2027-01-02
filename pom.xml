@@ -24,9 +24,9 @@
     </modules>
 
     <properties>
-        <!-- JDK 17 -->
-        <java.version>17</java.version>
-        <maven.compiler.release>17</maven.compiler.release>
+        <!-- JDK 25 -->
+        <java.version>25</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Spring Boot版本 -->
@@ -374,7 +374,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven-compiler-plugin.version}</version>
                 <configuration>
-                    <release>17</release>
+                    <release>${maven.compiler.release}</release>
                     <encoding>UTF-8</encoding>
                     <compilerArgument>-Xlint:unchecked</compilerArgument>
 

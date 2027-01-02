@@ -16,7 +16,7 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 ## 主要技术
 
-- **后端**：Java 17、Spring Boot 4、Spring Cloud、Spring Security、Spring Authorization Server
+- **后端**：Java 25、Spring Boot 4、Spring Cloud、Spring Security、Spring Authorization Server
 - **数据访问**：MyBatis-Plus、MySQL、Redis
 - **微服务基础设施**：Eureka、Spring Cloud Config、Spring Cloud Gateway、OpenFeign
 - **消息与审计**：RabbitMQ、JaVers
@@ -56,7 +56,7 @@ Hauyne 是一个基于 Spring Boot、Spring Cloud 和 Angular 的前后端分离
 
 请先安装并启动以下软件：
 
-- **JDK 17 或更高版本**
+- **JDK 25 或更高版本**
 - **MySQL 8.x**
 - **Redis**
 - **RabbitMQ**
@@ -121,7 +121,7 @@ npm install
 
 ### 5. 启动后端微服务
 
-在 IntelliJ IDEA 中将项目作为 Maven 工程导入，使用 JDK 17。在运行配置列表中选择对应的[共享配置](.run/)启动或调试服务，例如 `Admin`。这些配置统一读取项目根目录的 [dev.vmoptions](dev.vmoptions)，修改后重启对应服务即可生效。
+在 IntelliJ IDEA 中将项目作为 Maven 工程导入，使用 JDK 25。在运行配置列表中选择对应的[共享配置](.run/)启动或调试服务，例如 `Admin`。这些配置统一读取项目根目录的 [dev.vmoptions](dev.vmoptions)，修改后重启对应服务即可生效。
 
 建议按以下顺序启动：
 
