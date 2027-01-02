@@ -3,12 +3,10 @@
 // For more information: https://ng.ant.design/docs/customize-theme/en
 @import "../node_modules/ng-zorro-antd/ng-zorro-antd.less";
 
-// Override less variables to here
-// View all variables: https://github.com/NG-ZORRO/ng-zorro-antd/blob/master/components/style/themes/default.less
-
-// @primary-color: #1890ff;
-/* You can add global styles to this file, and also import other style files */
-
+// 仅使用设备上的字体。英数优先 Verdana，中文优先微软雅黑，缺失时回退到平台常用中文字体。
+@font-family: Verdana, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+@text-color: #000;
+@heading-color: @text-color;
 
 html,
 body {
@@ -18,6 +16,7 @@ body {
 }
 
 app-root {
+    --mat-sidenav-content-text-color: @text-color;
     display: block;
     height: 100%;
     min-height: 0;
@@ -45,6 +44,10 @@ app-root {
 }
 
 /* ==================== 公共业务状态图标/标签样式 结束 ==================== */
+
+.ant-table-thead > tr > th {
+    font-weight: 700;
+}
 
 .ant-table-tbody.striped-table-rows > tr > td,
 .ant-table-tbody.authority-tree-rows > tr > td {

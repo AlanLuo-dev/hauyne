@@ -21,7 +21,6 @@ nav {
     align-items: center;
     flex: none;
     padding-right: 22px;
-    color: #183250;
 
     // 让相邻标签的斜边交叠，激活标签始终覆盖两侧的轮廓。
     & + & {
@@ -48,7 +47,6 @@ nav {
 
     &.active {
         z-index: 2;
-        color: #10243c;
 
         .tab-shape {
             fill: #fff;
@@ -104,7 +102,7 @@ button {
         text-align: left;
         padding: 6px 12px;
         border-radius: 4px;
-        color: #183250;
+        color: inherit;
 
         &:hover, &:focus-visible {
             background: #e8f2ff;
